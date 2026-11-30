@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kacamata Caption</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #111827;
+    --muted: #6b7280;
+    --card: #f3f4f6;
+    --accent: #2563eb;
+    --accent-fg: #ffffff;
+    --stop: #dc2626;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --card: #1e293b;
+      --accent: #3b82f6;
+      --accent-fg: #ffffff;
+      --stop: #ef4444;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    text-align: center;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin-bottom: 20px; font-size: 14px; }
+  button {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    margin: 10px auto;
+    padding: 16px;
+    font-size: 18px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  button.stop { background: var(--stop); }
+  button.ghost { background: var(--card); color: var(--fg); font-size: 15px; padding: 12px; }
+  button:disabled { opacity: 0.45; }
+  .status { margin: 14px 0 4px; font-size: 15px; color: var(--muted); }
+  #teks {
+    margin: 16px auto 0;
+    max-width: 900px;
+    min-height: 120px;
+    padding: 16px;
+    background: var(--card);
+    border-radius: 14px;
+    font-size: 24px;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .aksi { display: block; }
+
+  /* Tampilan laptop / layar lebar */
+  @media (min-width: 768px) {
+    body { padding: 32px 48px; }
+    h1 { font-size: 32px; }
+    .sub { font-size: 16px; margin-bottom: 28px; }
+    .aksi { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    button { width: auto; min-width: 260px; margin: 0; }
+    #teks { font-size: 36px; min-height: 220px; margin-top: 28px; }
+    .status { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+  <h1>Kacamata Caption</h1>
+  <div class="sub">Ucapan di sekitar Anda ditampilkan di kacamata</div>
+
+  <div class="aksi">
+    <button id="btnSambung">1. Sambungkan ke kacamata</button>
+    <button id="btnDengar" disabled>2. Mulai mendengarkan</button>
+    <button id="btnTes" class="ghost" disabled>Kirim teks tes</button>
+  </div>
+
+  <div class="status" id="status">Belum tersambung</div>
+  <div id="teks">Teks yang dikenali akan muncul di sini.</div>
+
+<script>
+  var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  var RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+  var MAX_KIRIM    = 80;
+
+  var btnSambung = document.getElementById('btnSambung');
+  var btnDengar  = document.getElementById('btnDengar');
+  var btnTes     = document.getElementById('btnTes');
+  var statusEl   = document.getElementById('status');
+  var teksEl     = document.getElementById('teks');
+
+  var device = null, rx = null;
+  var mendengar = false;
+  var rec = null;
+  var wakeLock = null;
+  var pendingText = null, sending = false;
+  var enc = new TextEncoder();
+
+  function setStatus(s) { statusEl.textContent = s; }
+
+  function bersihkan(s) {
+    return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '');
+  }
+
+  function kirim(teks) {
+    if (!rx) return;
+    var t = bersihkan(teks).trim();
+    if (!t) return;
+    pendingText = t.slice(-MAX_KIRIM);
+    pump();
+  }
+
+  async function pump() {
+    if (sending) return;
+    sending = true;
+    try {
+      while (pendingText !== null) {
+        var t = pendingText;
+        pendingText = null;
+        var bytes = enc.encode('~' + t);
+        for (var i = 0; i < bytes.length; i += 20) {
+          await rx.writeValueWithoutResponse(bytes.slice(i, i + 20));
+        }
+      }
+    } catch (err) {
+      setStatus('Gagal mengirim: ' + err.message);
+    }
+    sending = false;
+  }
+btnSambung.onclick = async function () {
+    if (!navigator.bluetooth) {
+      setStatus('Browser tidak mendukung Web Bluetooth. Gunakan Chrome di Android.');
+      return;
+    }
+    try {
+      setStatus('Mencari kacamata...');
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [SERVICE_UUID] }, { namePrefix: 'Kacamata' }],
+        optionalServices: [SERVICE_UUID]
+      });
+      device.addEventListener('gattserverdisconnected', function () {
+        rx = null;
+        btnDengar.disabled = true;
+        btnTes.disabled = true;
+        setStatus('Koneksi terputus. Sambungkan lagi.');
+        btnSambung.textContent = '1. Sambungkan ke kacamata';
+      });
+      var server = await device.gatt.connect();
+      var service = await server.getPrimaryService(SERVICE_UUID);
+      rx = await service.getCharacteristic(RX_UUID);
+      btnDengar.disabled = false;
+      btnTes.disabled = false;
+      btnSambung.textContent = 'Tersambung: ' + (device.name || 'kacamata');
+      setStatus('Tersambung. Tekan "Mulai mendengarkan".');
+    } catch (err) {
+      setStatus('Gagal menyambung: ' + err.message);
+    }
+  };
+
+  btnTes.onclick = function () { kirim('Halo, tes kacamata caption'); };
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    btnDengar.disabled = true;
+    setStatus('Browser tidak mendukung pengenalan suara. Gunakan Chrome.');
+  } else {
+    rec = new SR();
+    rec.lang = 'id-ID';
+    rec.continuous = true;
+    rec.interimResults = true;
+
+    rec.onresult = function (e) {
+      var terakhir = e.results[e.results.length - 1][0].transcript.trim();
+      teksEl.textContent = terakhir;
+      kirim(terakhir);
+    };
+    rec.onerror = function (e) {
+      if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        setStatus('Kesalahan suara: ' + e.error);
+      }
+    };
+    rec.onend = function () {
+      if (mendengar) {
+        try { rec.start(); } catch (err) {}
+      }
+    };
+  }
+
+  async function jagaLayar() {
+    try {
+      if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+    } catch (err) {}
+  }
+
+  btnDengar.onclick = function () {
+    if (!rec) return;
+    if (!mendengar) {
+      mendengar = true;
+      try { rec.start(); } catch (err) {}
+      jagaLayar();
+      btnDengar.textContent = 'Berhenti mendengarkan';
+      btnDengar.classList.add('stop');
+      setStatus('Mendengarkan...');
+    } else {
+      mendengar = false;
+      rec.stop();
+      if (wakeLock) { try { wakeLock.release(); } catch (err) {} wakeLock = null; }
+      btnDengar.textContent = '2. Mulai mendengarkan';
+      btnDengar.classList.remove('stop');
+      setStatus('Berhenti');
+    }
+  };
+</script>
+</body>
+</html>
