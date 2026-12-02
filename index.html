@@ -240,7 +240,7 @@
       var r = await fetch(url);
       var d = await r.json();
       var hasil = d && d.responseData && d.responseData.translatedText;
-if (d.responseStatus != 200  !hasil  /MYMEMORY WARNING/i.test(hasil)) {
+      if (d.responseStatus != 200  !hasil  /MYMEMORY WARNING/i.test(hasil)) {
         setStatus('Terjemahan gagal atau kuota harian habis');
         kirim(teks);
         return;
