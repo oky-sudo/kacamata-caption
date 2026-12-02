@@ -53,6 +53,19 @@
   button.stop { background: var(--stop); }
   button.ghost { background: var(--card); color: var(--fg); font-size: 15px; padding: 12px; }
   button:disabled { opacity: 0.45; }
+  .pilih { max-width: 360px; margin: 14px auto 0; text-align: left; }
+  .pilih label { display: block; font-size: 14px; color: var(--muted); margin-top: 10px; }
+  select {
+    width: 100%;
+    margin-top: 4px;
+    padding: 12px;
+    font-size: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--fg);
+  }
+  .catatan { max-width: 360px; margin: 10px auto 0; font-size: 12px; color: var(--muted); }
   .status { margin: 14px 0 4px; font-size: 15px; color: var(--muted); }
   #teks {
     margin: 16px auto 0;
@@ -66,6 +79,14 @@
     text-align: left;
     overflow-wrap: anywhere;
   }
+  #asli {
+    margin: 8px auto 0;
+    max-width: 900px;
+    font-size: 15px;
+    color: var(--muted);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
   .aksi { display: block; }
 
   /* Tampilan laptop / layar lebar */
@@ -75,6 +96,9 @@
     .sub { font-size: 16px; margin-bottom: 28px; }
     .aksi { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
     button { width: auto; min-width: 260px; margin: 0; }
+    .pilih { max-width: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .pilih label { margin-top: 0; }
+    .catatan { max-width: 560px; }
     #teks { font-size: 36px; min-height: 220px; margin-top: 28px; }
     .status { font-size: 17px; }
   }
@@ -90,19 +114,66 @@
     <button id="btnTes" class="ghost" disabled>Kirim teks tes</button>
   </div>
 
+  <div class="pilih">
+    <label>Bahasa yang diucapkan
+      <select id="bahasaSuara">
+        <option value="id-ID" selected>Indonesia</option>
+        <option value="en-US">Inggris (AS)</option>
+        <option value="en-GB">Inggris (Britania)</option>
+        <option value="ms-MY">Melayu</option>
+        <option value="ar-SA">Arab</option>
+        <option value="zh-CN">Mandarin</option>
+        <option value="ja-JP">Jepang</option>
+        <option value="ko-KR">Korea</option>
+        <option value="es-ES">Spanyol</option>
+        <option value="fr-FR">Prancis</option>
+        <option value="de-DE">Jerman</option>
+        <option value="pt-BR">Portugis</option>
+        <option value="it-IT">Italia</option>
+        <option value="nl-NL">Belanda</option>
+        <option value="ru-RU">Rusia</option>
+        <option value="hi-IN">Hindi</option>
+        <option value="th-TH">Thai</option>
+        <option value="vi-VN">Vietnam</option>
+        <option value="tr-TR">Turki</option>
+      </select>
+    </label>
+    <label>Terjemahkan ke
+      <select id="bahasaTerjemah">
+        <option value="" selected>Tanpa terjemahan</option>
+        <option value="id">Indonesia</option>
+        <option value="en">Inggris</option>
+        <option value="ms">Melayu</option>
+        <option value="es">Spanyol</option>
+        <option value="fr">Prancis</option>
+        <option value="de">Jerman</option>
+        <option value="pt">Portugis</option>
+        <option value="it">Italia</option>
+        <option value="nl">Belanda</option>
+        <option value="tr">Turki</option>
+      </select>
+    </label>
+  </div>
+  <div class="catatan">Layar kacamata hanya menampilkan huruf Latin, jadi hasil terjemahan dibatasi ke bahasa berhuruf Latin.</div>
+
   <div class="status" id="status">Belum tersambung</div>
   <div id="teks">Teks yang dikenali akan muncul di sini.</div>
+  <div id="asli"></div>
 
 <script>
   var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   var RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   var MAX_KIRIM    = 80;
+  var EMAIL_MYMEMORY = '';   // isi dengan email Anda agar kuota terjemahan harian naik
 
   var btnSambung = document.getElementById('btnSambung');
   var btnDengar  = document.getElementById('btnDengar');
   var btnTes     = document.getElementById('btnTes');
   var statusEl   = document.getElementById('status');
   var teksEl     = document.getElementById('teks');
+  var asliEl     = document.getElementById('asli');
+  var selSuara   = document.getElementById('bahasaSuara');
+  var selTerjemah = document.getElementById('bahasaTerjemah');
 
   var device = null, rx = null;
   var mendengar = false;
@@ -142,7 +213,50 @@
     }
     sending = false;
   }
-btnSambung.onclick = async function () {
+
+  // ----- Terjemahan (MyMemory, gratis tanpa kunci) -----
+  function kodeBahasa(l) {
+    return l.indexOf('zh') === 0 ? 'zh-CN' : l.split('-')[0];
+  }
+
+  function potong(s) {
+    while (enc.encode(s).length > 480) s = s.slice(1);
+    return s;
+  }
+
+  function dekode(s) {
+    var t = document.createElement('textarea');
+    t.innerHTML = s;
+    return t.value;
+  }
+
+  async function terjemah(teks, src, target) {
+    setStatus('Menerjemahkan...');
+    try {
+      var url = 'https://api.mymemory.translated.net/get?q=' +
+        encodeURIComponent(potong(teks)) +
+        '&langpair=' + encodeURIComponent(src + '|' + target);
+      if (EMAIL_MYMEMORY) url += '&de=' + encodeURIComponent(EMAIL_MYMEMORY);
+      var r = await fetch(url);
+      var d = await r.json();
+      var hasil = d && d.responseData && d.responseData.translatedText;
+if (d.responseStatus != 200  !hasil  /MYMEMORY WARNING/i.test(hasil)) {
+        setStatus('Terjemahan gagal atau kuota harian habis');
+        kirim(teks);
+        return;
+      }
+      hasil = dekode(hasil);
+      teksEl.textContent = hasil;
+      kirim(hasil);
+      setStatus('Mendengarkan...');
+    } catch (err) {
+      setStatus('Gagal menerjemahkan: ' + err.message);
+      kirim(teks);
+    }
+  }
+
+  // ----- Bluetooth -----
+  btnSambung.onclick = async function () {
     if (!navigator.bluetooth) {
       setStatus('Browser tidak mendukung Web Bluetooth. Gunakan Chrome di Android.');
       return;
@@ -174,20 +288,36 @@ btnSambung.onclick = async function () {
 
   btnTes.onclick = function () { kirim('Halo, tes kacamata caption'); };
 
+  // ----- Pengenalan suara -----
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     btnDengar.disabled = true;
     setStatus('Browser tidak mendukung pengenalan suara. Gunakan Chrome.');
   } else {
     rec = new SR();
-    rec.lang = 'id-ID';
+    rec.lang = selSuara.value;
     rec.continuous = true;
     rec.interimResults = true;
 
     rec.onresult = function (e) {
-      var terakhir = e.results[e.results.length - 1][0].transcript.trim();
-      teksEl.textContent = terakhir;
-      kirim(terakhir);
+      var hasil = e.results[e.results.length - 1];
+      var teks = hasil[0].transcript.trim();
+      var src = kodeBahasa(selSuara.value);
+      var target = selTerjemah.value;
+
+      if (!target || target === src) {
+        teksEl.textContent = teks;
+        asliEl.textContent = '';
+        kirim(teks);
+        return;
+      }
+
+      asliEl.textContent = teks;
+      if (hasil.isFinal) {
+        terjemah(teks, src, target);
+      } else {
+        kirim('...');
+      }
     };
     rec.onerror = function (e) {
       if (e.error !== 'no-speech' && e.error !== 'aborted') {
@@ -201,6 +331,13 @@ btnSambung.onclick = async function () {
     };
   }
 
+  selSuara.onchange = function () {
+    if (rec) {
+      rec.lang = selSuara.value;
+      if (mendengar) { try { rec.stop(); } catch (err) {} }
+    }
+  };
+
   async function jagaLayar() {
     try {
       if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
@@ -211,6 +348,7 @@ btnSambung.onclick = async function () {
     if (!rec) return;
     if (!mendengar) {
       mendengar = true;
+      rec.lang = selSuara.value;
       try { rec.start(); } catch (err) {}
       jagaLayar();
       btnDengar.textContent = 'Berhenti mendengarkan';
@@ -228,4 +366,3 @@ btnSambung.onclick = async function () {
 </script>
 </body>
 </html>
-
