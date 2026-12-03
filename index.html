@@ -240,7 +240,10 @@
       var r = await fetch(url);
       var d = await r.json();
       var hasil = d && d.responseData && d.responseData.translatedText;
-      if (d.responseStatus != 200  !hasil  /MYMEMORY WARNING/i.test(hasil)) {
+      var gagal = (d.responseStatus != 200);
+      if (!hasil) { gagal = true; }
+      else if (/MYMEMORY WARNING/i.test(hasil)) { gagal = true; }
+      if (gagal) {
         setStatus('Terjemahan gagal atau kuota harian habis');
         kirim(teks);
         return;
@@ -279,7 +282,7 @@
       rx = await service.getCharacteristic(RX_UUID);
       btnDengar.disabled = false;
       btnTes.disabled = false;
-      btnSambung.textContent = 'Tersambung: ' + (device.name || 'kacamata');
+      btnSambung.textContent = 'Tersambung: ' + (device.name ? device.name : 'kacamata');
       setStatus('Tersambung. Tekan "Mulai mendengarkan".');
     } catch (err) {
       setStatus('Gagal menyambung: ' + err.message);
@@ -289,7 +292,8 @@
   btnTes.onclick = function () { kirim('Halo, tes kacamata caption'); };
 
   // ----- Pengenalan suara -----
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var SR = window.SpeechRecognition;
+  if (!SR) { SR = window.webkitSpeechRecognition; }
   if (!SR) {
     btnDengar.disabled = true;
     setStatus('Browser tidak mendukung pengenalan suara. Gunakan Chrome.');
@@ -305,7 +309,9 @@
       var src = kodeBahasa(selSuara.value);
       var target = selTerjemah.value;
 
-      if (!target || target === src) {
+      var tanpaTerjemah = (target === src);
+      if (!target) { tanpaTerjemah = true; }
+      if (tanpaTerjemah) {
         teksEl.textContent = teks;
         asliEl.textContent = '';
         kirim(teks);
