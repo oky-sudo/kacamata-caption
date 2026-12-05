@@ -3,153 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a1020">
+<meta name="theme-color" content="#f7fbff">
 <title>Kacamata Caption</title>
 <style>
   :root {
-    --navy: #0a1020;
-    --kartu: rgba(255, 255, 255, 0.05);
-    --garis: rgba(212, 175, 55, 0.28);
-    --emas: #d4af37;
-    --emas-terang: #f1d98a;
-    --gading: #f5efe0;
-    --redup: #9aa6c4;
-    color-scheme: dark;
+    --biru: #2f8be6;
+    --biru-terang: #5db4ff;
+    --biru-muda: #9bd0ff;
+    --biru-pucat: #dcedff;
+    --teks: #10304f;
+    --redup: #5b7a96;
+    --garis: rgba(47, 139, 230, 0.2);
+    --bayang: 0 12px 32px rgba(47, 139, 230, 0.14);
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
-  html { -webkit-tap-highlight-color: transparent; background: #0a1020; }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; background: #f7fbff; }
   body {
     margin: 0;
-    min-height: 100vh;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--gading);
-    background:
-      radial-gradient(900px 500px at 50% -10%, #1c2a58 0%, transparent 65%),
-      linear-gradient(180deg, #0a1020, #0d1530 60%, #0a1020);
-    text-align: center;
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--teks);
+    background: linear-gradient(180deg, #f7fbff 0%, #e9f4ff 45%, #f7fbff 100%);
     overflow-x: hidden;
   }
+  @keyframes naik { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
-  /* Kelopak emas yang jatuh pelan */
-  .langit { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-  .kelopak {
-    position: absolute;
-    top: 0;
-    left: var(--x);
-    width: var(--u);
-    height: var(--u);
-    background: linear-gradient(135deg, #f1d98a, #d4af37);
-    border-radius: 0 100% 0 100%;
+  /* ===== Layar pembuka ===== */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    transition: opacity 0.7s ease, visibility 0.7s;
+    animation: hilangSendiri 0.7s ease 4.8s forwards;
+  }
+  #splash.selesai { opacity: 0; visibility: hidden; }
+  @keyframes hilangSendiri { to { opacity: 0; visibility: hidden; } }
+  .splash-logo { width: 96px; color: var(--biru); animation: denyutLogo 2.2s ease-in-out infinite; }
+  .splash-logo * { stroke-dasharray: 100; stroke-dashoffset: 100; animation: gambar 1.4s ease forwards; }
+  .splash-logo *:nth-child(2) { animation-delay: 0.15s; }
+  .splash-logo *:nth-child(3) { animation-delay: 0.3s; }
+  .splash-logo *:nth-child(4) { animation-delay: 0.45s; }
+  .splash-logo *:nth-child(5) { animation-delay: 0.45s; }
+  @keyframes gambar { to { stroke-dashoffset: 0; } }
+  @keyframes denyutLogo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .splash-judul {
+    margin-top: 22px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--teks);
     opacity: 0;
-    animation: jatuh var(--t) linear var(--d) infinite;
+    animation: naik 0.8s ease 0.9s forwards;
   }
-  @keyframes jatuh {
-    0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
-    10%  { opacity: 0.5; }
-    50%  { transform: translate3d(28px, 55vh, 0) rotate(200deg); }
-    90%  { opacity: 0.35; }
-    100% { transform: translate3d(-18px, 108vh, 0) rotate(400deg); opacity: 0; }
+  .titik { display: flex; gap: 6px; margin-top: 18px; }
+  .titik i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--biru-muda);
+    animation: loncat 1.2s ease-in-out infinite;
   }
+  .titik i:nth-child(2) { animation-delay: 0.15s; }
+  .titik i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes loncat { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-7px); opacity: 1; } }
+  .splash-bawah {
+    position: absolute;
+    bottom: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 15px;
+    color: var(--redup);
+  }
+  .splash-bawah strong { font-size: 22px; letter-spacing: 0.06em; color: var(--biru); }
 
-  .wrap { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 28px 16px 44px; }
-
-  .kepala { padding: 6px 0 4px; }
-  .logo {
-    width: 68px;
-    color: var(--emas);
-    filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.45));
+  /* ===== Latar dan penunjuk scroll ===== */
+  .progres {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    z-index: 50;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(90deg, #9bd0ff, #2f8be6);
+  }
+  .blob {
+    position: fixed;
+    z-index: 0;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    pointer-events: none;
+    animation: hanyut 18s ease-in-out infinite alternate;
+  }
+  .b1 { top: -80px; left: -100px; background: #bfe0ff; }
+  .b2 { top: 35%; right: -140px; background: #d7ecff; animation-delay: -6s; }
+  .b3 { bottom: -120px; left: 15%; background: #c8e6ff; animation-delay: -11s; }
+  @keyframes hanyut { to { transform: translate3d(40px, 60px, 0) scale(1.15); } }
+ /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px 90px;
+    text-align: center;
+  }
+  .hero-anim { animation: naik 1s ease 2.5s both; }
+  .logo-besar {
+    width: 112px;
+    color: var(--biru);
+    filter: drop-shadow(0 8px 16px rgba(47, 139, 230, 0.3));
     animation: melayang 5s ease-in-out infinite;
   }
-  @keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  h1 {
-    margin: 10px 0 4px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 31px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    background: linear-gradient(135deg, #f6e3a0, #d4af37 60%, #b8912a);
+  h1.judul {
+    margin: 18px 0 8px;
+    font-size: clamp(30px, 9vw, 46px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    background: linear-gradient(135deg, #2f8be6, #6bbcff);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .sub { margin: 0; color: var(--redup); font-size: 14px; }
+  .sub { max-width: 34ch; margin: 0 auto 26px; font-size: 16px; line-height: 1.55; color: var(--redup); }
+  .cue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--redup);
+    animation: naik 1s ease 3s both;
+  }
+  .cue svg { width: 22px; animation: lompat 1.6s ease-in-out infinite; }
+  @keyframes lompat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+  /* ===== Isi ===== */
+  .isi { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 0 18px; }
+  .bagian { padding: 56px 0 8px; text-align: center; }
+  .label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--biru); }
+  h2.jdl { margin: 6px 0 22px; font-size: 28px; line-height: 1.2; color: var(--teks); }
+
+  .js .muncul {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    transition-delay: calc(var(--i, 0) * 120ms);
+  }
+  .js .muncul.tampil { opacity: 1; transform: none; }
 
   .kartu {
-    margin: 14px 0;
-    padding: 18px;
+    padding: 20px;
     text-align: left;
-    background: var(--kartu);
+    background: rgba(255, 255, 255, 0.88);
     border: 1px solid var(--garis);
-    border-radius: 22px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    opacity: 0;
-    transform: translateY(12px);
-    animation: muncul 0.7s ease forwards;
+    border-radius: 24px;
+    box-shadow: var(--bayang);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
-  .baris .kartu:nth-child(1) { animation-delay: 0.1s; }
-  .baris .kartu:nth-child(2) { animation-delay: 0.3s; }
-  .hasil { animation-delay: 0.5s; }
-  @keyframes muncul { to { opacity: 1; transform: none; } }
-  .kartu h2 {
-    margin: 0 0 12px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--emas);
-  }
+  .jk { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--biru); }
 
+  .langkah { display: grid; gap: 14px; }
+  .langkah .kartu { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: start; }
+  .nomor {
+    grid-row: 1 / 3;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--biru);
+    background: var(--biru-pucat);
+  }
+  .langkah h3 { margin: 2px 0 4px; font-size: 17px; }
+  .langkah p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--redup); }
+
+  .baris { display: grid; gap: 14px; }
+  .hasil { margin-top: 14px; }
+
+  /* ===== Tombol ===== */
   button {
-    display: block;
-    width: 100%;
-    margin: 10px 0 0;
-    padding: 15px 20px;
+    padding: 15px 28px;
     border: 0;
     border-radius: 999px;
+    font-family: inherit;
     font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: #0a1020;
-    background: linear-gradient(135deg, var(--emas-terang), var(--emas));
-    box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--biru-terang), var(--biru));
+    box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3);
     transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
     cursor: pointer;
   }
   button:active { transform: scale(0.97); }
-  button.stop {
-    color: #ffffff;
-    background: linear-gradient(135deg, #f08aa0, #d14b69);
-    box-shadow: 0 6px 18px rgba(209, 75, 105, 0.3);
-  }
-  button.ghost {
-    background: transparent;
-    color: var(--emas-terang);
-    border: 1px solid var(--garis);
-    box-shadow: none;
-    font-weight: 500;
-  }
-  button:disabled { opacity: 0.4; box-shadow: none; cursor: not-allowed; }
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 16px;
-    font-size: 14px;
-    color: var(--redup);
-  }
-  .status::before {
-    content: "";
-    flex: none;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #6b7494;
-  }
-  body.tersambung .status::before { background: #5ad19a; box-shadow: 0 0 8px #5ad19a; }
-  body.mendengar .status::before { background: var(--emas); animation: denyut 1.2s ease-in-out infinite; }
+  .kartu button { display: block; width: 100%; margin: 10px 0 0; }
+  button.stop { background: linear-gradient(135deg, #ff9bb0, #f0627f); box-shadow: 0 8px 20px rgba(240, 98, 127, 0.3); }
+  button.ghost { color: var(--biru); background: #ffffff; border: 1.5px solid var(--garis); box-shadow: none; font-weight: 600; }
+  button:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+  .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--redup); }
+  .status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #b6c7d8; }
+  body.tersambung .status::before { background: #38c98d; box-shadow: 0 0 8px #38c98d; }
+  body.mendengar .status::before { background: var(--biru); animation: denyut 1.2s ease-in-out infinite; }
   @keyframes denyut { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: 0.5; } }
 
   label { display: block; margin-top: 12px; font-size: 13px; color: var(--redup); }
@@ -158,145 +235,188 @@
     width: 100%;
     margin-top: 6px;
     padding: 13px 16px;
+    font-family: inherit;
     font-size: 16px;
-    color: var(--gading);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--garis);
+    color: var(--teks);
+    background: #ffffff;
+    border: 1.5px solid var(--garis);
     border-radius: 999px;
   }
-  select option { color: #111827; background: #ffffff; }
   .catatan { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--redup); }
 
   #teks {
     min-height: 130px;
     padding: 18px;
-    border-radius: 18px;
-    background: rgba(0, 0, 0, 0.28);
+    border-radius: 20px;
+    background: #f1f8ff;
     border: 1px solid var(--garis);
-    font-family: Georgia, "Times New Roman", serif;
     font-size: 26px;
     line-height: 1.4;
+    font-weight: 500;
     overflow-wrap: anywhere;
   }
-  #asli {
-    min-height: 1.2em;
-    margin-top: 10px;
-    font-size: 14px;
-    font-style: italic;
-    color: var(--redup);
-    overflow-wrap: anywhere;
-  }
+  #asli { min-height: 1.2em; margin-top: 10px; font-size: 14px; font-style: italic; color: var(--redup); overflow-wrap: anywhere; }
 
-  /* Tampilan laptop / layar lebar */
+  footer { position: relative; z-index: 1; padding: 48px 20px 40px; text-align: center; font-size: 13px; color: var(--redup); }
+  footer strong { color: var(--biru); }
+
+  /* ===== Layar lebar (laptop) ===== */
   @media (min-width: 900px) {
-    .wrap { max-width: 980px; padding-top: 40px; }
-    h1 { font-size: 40px; }
-    .logo { width: 86px; }
-    .baris { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .isi { max-width: 980px; }
+    .logo-besar { width: 140px; }
+    .sub { font-size: 18px; }
+    h2.jdl { font-size: 34px; }
+    .langkah { grid-template-columns: repeat(3, 1fr); }
+    .langkah .kartu { display: block; text-align: center; }
+    .nomor { margin: 0 auto 12px; }
+    .baris { grid-template-columns: 1fr 1fr; }
     #teks { font-size: 40px; min-height: 240px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .kelopak { display: none; }
-    .kartu { animation: none; opacity: 1; transform: none; }
-    .logo, body.mendengar .status::before { animation: none; }
+    .blob, .logo-besar, .cue svg, .splash-logo, .titik i { animation: none; }
+    .splash-logo * { animation: none; stroke-dashoffset: 0; }
+    .hero-anim, .cue, .splash-judul { animation: none; opacity: 1; }
+    .js .muncul { opacity: 1; transform: none; transition: none; }
+    html { scroll-behavior: auto; }
   }
 </style>
 </head>
 <body>
-<div class="langit" aria-hidden="true">
-  <span class="kelopak" style="--x:6%;--u:9px;--t:15s;--d:-3s"></span>
-  <span class="kelopak" style="--x:14%;--u:12px;--t:19s;--d:-9s"></span>
-  <span class="kelopak" style="--x:23%;--u:8px;--t:13s;--d:-6s"></span>
-  <span class="kelopak" style="--x:32%;--u:11px;--t:17s;--d:-1s"></span>
-  <span class="kelopak" style="--x:41%;--u:9px;--t:21s;--d:-12s"></span>
-  <span class="kelopak" style="--x:50%;--u:13px;--t:16s;--d:-5s"></span>
-  <span class="kelopak" style="--x:59%;--u:8px;--t:14s;--d:-10s"></span>
-  <span class="kelopak" style="--x:68%;--u:11px;--t:20s;--d:-2s"></span>
-  <span class="kelopak" style="--x:77%;--u:9px;--t:18s;--d:-8s"></span>
-  <span class="kelopak" style="--x:85%;--u:12px;--t:15s;--d:-13s"></span>
-  <span class="kelopak" style="--x:93%;--u:8px;--t:22s;--d:-4s"></span>
-  <span class="kelopak" style="--x:37%;--u:10px;--t:24s;--d:-15s"></span>
+
+<div id="splash" aria-label="Memuat">
+  <svg class="splash-logo" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="16" cy="14" r="10" pathLength="100"/>
+    <circle cx="48" cy="14" r="10" pathLength="100"/>
+    <path d="M26 12 Q32 8 38 12" pathLength="100"/>
+    <path d="M6 12 L1 8" pathLength="100"/>
+    <path d="M58 12 L63 8" pathLength="100"/>
+  </svg>
+  <div class="splash-judul">Kacamata Caption</div>
+  <div class="titik"><i></i><i></i><i></i></div>
+  <div class="splash-bawah"><span>from</span><strong>oky</strong></div>
 </div>
 
-<main class="wrap">
-  <header class="kepala">
-    <svg class="logo" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-      <circle cx="16" cy="14" r="10"/>
-      <circle cx="48" cy="14" r="10"/>
-      <path d="M26 12 Q32 8 38 12"/>
-      <path d="M6 12 L1 8"/>
-      <path d="M58 12 L63 8"/>
-    </svg>
-    <h1>Kacamata Caption</h1>
-    <p class="sub">Ucapan di sekitar Anda tampil langsung di kacamata</p>
-  </header>
+<div class="progres" id="progres"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
 
-  <div class="baris">
-    <section class="kartu">
-      <h2>Sambungan</h2>
-      <button id="btnSambung">1. Sambungkan ke kacamata</button>
-      <button id="btnDengar" disabled>2. Mulai mendengarkan</button>
-      <button id="btnTes" class="ghost" disabled>Kirim teks tes</button>
-      <div class="status" id="status">Belum tersambung</div>
-    </section>
-    <section class="kartu">
-      <h2>Bahasa</h2>
-      <label>Bahasa yang diucapkan
-        <select id="bahasaSuara">
-          <option value="id-ID" selected>Indonesia</option>
-          <option value="en-US">Inggris (AS)</option>
-          <option value="en-GB">Inggris (Britania)</option>
-          <option value="ms-MY">Melayu</option>
-          <option value="ar-SA">Arab</option>
-          <option value="zh-CN">Mandarin</option>
-          <option value="ja-JP">Jepang</option>
-          <option value="ko-KR">Korea</option>
-          <option value="es-ES">Spanyol</option>
-          <option value="fr-FR">Prancis</option>
-          <option value="de-DE">Jerman</option>
-          <option value="pt-BR">Portugis</option>
-          <option value="it-IT">Italia</option>
-          <option value="nl-NL">Belanda</option>
-          <option value="ru-RU">Rusia</option>
-          <option value="hi-IN">Hindi</option>
-          <option value="th-TH">Thai</option>
-          <option value="vi-VN">Vietnam</option>
-          <option value="tr-TR">Turki</option>
-        </select>
-      </label>
-      <label>Terjemahkan ke
-        <select id="bahasaTerjemah">
-          <option value="" selected>Tanpa terjemahan</option>
-          <option value="id">Indonesia</option>
-          <option value="en">Inggris</option>
-          <option value="ms">Melayu</option>
-          <option value="es">Spanyol</option>
-          <option value="fr">Prancis</option>
-          <option value="de">Jerman</option>
-          <option value="pt">Portugis</option>
-          <option value="it">Italia</option>
-          <option value="nl">Belanda</option>
-          <option value="tr">Turki</option>
-        </select>
-      </label>
-      <p class="catatan">Layar kacamata hanya menampilkan huruf Latin, jadi hasil terjemahan dibatasi ke bahasa berhuruf Latin.</p>
-    </section>
+<section class="hero">
+  <div class="hero-isi" id="heroIsi">
+    <div class="hero-anim">
+      <svg class="logo-besar" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <circle cx="16" cy="14" r="10"/>
+        <circle cx="48" cy="14" r="10"/>
+        <path d="M26 12 Q32 8 38 12"/>
+        <path d="M6 12 L1 8"/>
+        <path d="M58 12 L63 8"/>
+      </svg>
+      <h1 class="judul">Kacamata Caption</h1>
+      <p class="sub">Ucapan di sekitar Anda tampil langsung di kacamata, supaya percakapan terasa lebih mudah.</p>
+      <button id="btnMulai">Mulai</button>
+    </div>
   </div>
+  <div class="cue">
+    <span>Gulir ke bawah</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+</section>
+<main class="isi">
+  <section class="bagian">
+    <p class="label muncul">Cara kerja</p>
+    <h2 class="jdl muncul">Tiga langkah sederhana</h2>
+    <div class="langkah">
+      <div class="kartu muncul" style="--i:0">
+        <div class="nomor">1</div>
+        <h3>Sambungkan</h3>
+        <p>Hubungkan HP ke kacamata lewat Bluetooth.</p>
+      </div>
+      <div class="kartu muncul" style="--i:1">
+        <div class="nomor">2</div>
+        <h3>Bicara</h3>
+        <p>HP mendengarkan dan mengubah suara menjadi teks.</p>
+      </div>
+      <div class="kartu muncul" style="--i:2">
+        <div class="nomor">3</div>
+        <h3>Baca</h3>
+        <p>Teks langsung tampil di layar kacamata.</p>
+      </div>
+    </div>
+  </section>
 
-  <section class="kartu hasil">
-    <h2>Teks</h2>
-    <div id="teks">Teks yang dikenali akan muncul di sini.</div>
-    <div id="asli"></div>
+  <section class="bagian" id="panel">
+    <p class="label muncul">Panel kendali</p>
+    <h2 class="jdl muncul">Atur dan mulai</h2>
+    <div class="baris">
+      <div class="kartu muncul" style="--i:0">
+        <h3 class="jk">Sambungan</h3>
+        <button id="btnSambung">1. Sambungkan ke kacamata</button>
+        <button id="btnDengar" disabled>2. Mulai mendengarkan</button>
+        <button id="btnTes" class="ghost" disabled>Kirim teks tes</button>
+        <div class="status" id="status">Belum tersambung</div>
+      </div>
+
+      <div class="kartu muncul" style="--i:1">
+        <h3 class="jk">Bahasa</h3>
+        <label>Bahasa yang diucapkan
+          <select id="bahasaSuara">
+            <option value="id-ID" selected>Indonesia</option>
+            <option value="en-US">Inggris (AS)</option>
+            <option value="en-GB">Inggris (Britania)</option>
+            <option value="ms-MY">Melayu</option>
+            <option value="ar-SA">Arab</option>
+            <option value="zh-CN">Mandarin</option>
+            <option value="ja-JP">Jepang</option>
+            <option value="ko-KR">Korea</option>
+            <option value="es-ES">Spanyol</option>
+            <option value="fr-FR">Prancis</option>
+            <option value="de-DE">Jerman</option>
+            <option value="pt-BR">Portugis</option>
+            <option value="it-IT">Italia</option>
+            <option value="nl-NL">Belanda</option>
+            <option value="ru-RU">Rusia</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="th-TH">Thai</option>
+            <option value="vi-VN">Vietnam</option>
+            <option value="tr-TR">Turki</option>
+          </select>
+        </label>
+        <label>Terjemahkan ke
+          <select id="bahasaTerjemah">
+            <option value="" selected>Tanpa terjemahan</option>
+            <option value="id">Indonesia</option>
+            <option value="en">Inggris</option>
+            <option value="ms">Melayu</option>
+            <option value="es">Spanyol</option>
+            <option value="fr">Prancis</option>
+            <option value="de">Jerman</option>
+            <option value="pt">Portugis</option>
+            <option value="it">Italia</option>
+            <option value="nl">Belanda</option>
+            <option value="tr">Turki</option>
+          </select>
+        </label>
+        <p class="catatan">Layar kacamata hanya menampilkan huruf Latin, jadi hasil terjemahan dibatasi ke bahasa berhuruf Latin.</p>
+      </div>
+    </div>
+
+    <div class="kartu hasil muncul" style="--i:2">
+      <h3 class="jk">Teks</h3>
+      <div id="teks">Teks yang dikenali akan muncul di sini.</div>
+      <div id="asli"></div>
+    </div>
   </section>
 </main>
 
+<footer>Kacamata Caption · dibuat oleh <strong>Oky</strong></footer>
+
 <script>
+  document.body.classList.add('js');
   var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   var RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   var MAX_KIRIM    = 80;
   var EMAIL_MYMEMORY = '';   // isi dengan email Anda agar kuota terjemahan harian naik
-
   var btnSambung = document.getElementById('btnSambung');
   var btnDengar  = document.getElementById('btnDengar');
   var btnTes     = document.getElementById('btnTes');
@@ -360,7 +480,8 @@
     t.innerHTML = s;
     return t.value;
   }
-    async function terjemah(teks, src, target) {
+
+  async function terjemah(teks, src, target) {
     if (teks.trim().split(' ').length < 3) {
       setStatus('Kalimat terlalu pendek, terjemahan kurang akurat');
       kirim(teks);
@@ -410,7 +531,6 @@
         rx = null;
         btnDengar.disabled = true;
         btnTes.disabled = true;
-        document.body.classList.remove('tersambung');
         setStatus('Koneksi terputus. Sambungkan lagi.');
         btnSambung.textContent = '1. Sambungkan ke kacamata';
         document.body.classList.remove('tersambung');
@@ -420,7 +540,6 @@
       rx = await service.getCharacteristic(RX_UUID);
       btnDengar.disabled = false;
       btnTes.disabled = false;
-      document.body.classList.add('tersambung');
       btnSambung.textContent = 'Tersambung: ' + (device.name ? device.name : 'kacamata');
       document.body.classList.add('tersambung');
       setStatus('Tersambung. Tekan “Mulai mendengarkan”.');
@@ -483,7 +602,8 @@
       if (mendengar) { try { rec.stop(); } catch (err) {} }
     }
   };
-[12/5/2026 2:13 PM] ochek: async function jagaLayar() {
+
+  async function jagaLayar() {
     try {
       if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
     } catch (err) {}
@@ -496,7 +616,6 @@
       rec.lang = selSuara.value;
       try { rec.start(); } catch (err) {}
       jagaLayar();
-      document.body.classList.add('mendengar');
       btnDengar.textContent = 'Berhenti mendengarkan';
       btnDengar.classList.add('stop');
       document.body.classList.add('mendengar');
@@ -505,12 +624,70 @@
       mendengar = false;
       rec.stop();
       if (wakeLock) { try { wakeLock.release(); } catch (err) {} wakeLock = null; }
-      document.body.classList.remove('mendengar');
       btnDengar.textContent = '2. Mulai mendengarkan';
       btnDengar.classList.remove('stop');
       document.body.classList.remove('mendengar');
       setStatus('Berhenti');
     }
+  };
+
+  // ----- Efek halaman: layar pembuka dan scroll -----
+  var splash = document.getElementById('splash');
+  var splashTutup = false;
+  var waktuMulai = Date.now();
+  function tutupSplash() {
+    if (splashTutup) return;
+    splashTutup = true;
+    var sisa = 2400 - (Date.now() - waktuMulai);
+    if (sisa < 0) { sisa = 0; }
+    setTimeout(function () {
+      splash.classList.add('selesai');
+      setTimeout(function () {
+        if (splash.parentNode) { splash.parentNode.removeChild(splash); }
+      }, 900);
+    }, sisa);
+  }
+  if (document.readyState === 'complete') { tutupSplash(); }
+  else { window.addEventListener('load', tutupSplash); }
+  setTimeout(tutupSplash, 5000);
+
+  var elemen = document.querySelectorAll('.muncul');
+  if ('IntersectionObserver' in window) {
+    var pengamat = new IntersectionObserver(function (daftar) {
+      for (var i = 0; i < daftar.length; i++) {
+        if (daftar[i].isIntersecting) {
+          daftar[i].target.classList.add('tampil');
+          pengamat.unobserve(daftar[i].target);
+        }
+      }
+    }, { threshold: 0.15 });
+    for (var k = 0; k < elemen.length; k++) { pengamat.observe(elemen[k]); }
+  } else {
+    for (var k2 = 0; k2 < elemen.length; k2++) { elemen[k2].classList.add('tampil'); }
+  }
+  var progres = document.getElementById('progres');
+  var heroIsi = document.getElementById('heroIsi');
+  var menunggu = false;
+  function perbarui() {
+    menunggu = false;
+    var y = window.pageYOffset;
+    var tinggi = document.documentElement.scrollHeight - window.innerHeight;
+    var persen = 0;
+    if (tinggi > 0) { persen = (y / tinggi) * 100; }
+    progres.style.width = persen + '%';
+    var geser = Math.min(y * 0.25, 120);
+    var redup = 1 - y / (window.innerHeight * 0.8);
+    if (redup < 0) { redup = 0; }
+    heroIsi.style.transform = 'translateY(' + geser + 'px)';
+    heroIsi.style.opacity = redup;
+  }
+  window.addEventListener('scroll', function () {
+    if (!menunggu) { menunggu = true; requestAnimationFrame(perbarui); }
+  }, { passive: true });
+  perbarui();
+
+  document.getElementById('btnMulai').onclick = function () {
+    document.getElementById('panel').scrollIntoView({ behavior: 'smooth' });
   };
 </script>
 </body>
