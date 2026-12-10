@@ -83,8 +83,7 @@
     color: var(--redup);
   }
   .splash-bawah strong { font-size: 22px; letter-spacing: 0.06em; color: var(--biru); }
-
-  /* ===== Latar dan penunjuk scroll ===== */
+ /* ===== Latar dan penunjuk scroll ===== */
   .progres {
     position: fixed;
     top: 0;
@@ -202,8 +201,7 @@
 
   .baris { display: grid; gap: 14px; }
   .hasil { margin-top: 14px; }
-
-  /* ===== Tombol ===== */
+ /* ===== Tombol ===== */
   button {
     padding: 15px 28px;
     border: 0;
@@ -301,7 +299,6 @@
 <div class="blob b1"></div>
 <div class="blob b2"></div>
 <div class="blob b3"></div>
-
 <section class="hero">
   <div class="hero-isi" id="heroIsi">
     <div class="hero-anim">
@@ -356,7 +353,6 @@
         <button id="btnTes" class="ghost" disabled>Kirim teks tes</button>
         <div class="status" id="status">Belum tersambung</div>
       </div>
-
       <div class="kartu muncul" style="--i:1">
         <h3 class="jk">Bahasa</h3>
         <label>Bahasa yang diucapkan
@@ -464,8 +460,7 @@
     }
     sending = false;
   }
-
-  // ----- Terjemahan (MyMemory, gratis tanpa kunci) -----
+ // ----- Terjemahan (MyMemory, gratis tanpa kunci) -----
   function kodeBahasa(l) {
     return l.indexOf('zh') === 0 ? 'zh-CN' : l.split('-')[0];
   }
@@ -489,7 +484,7 @@
     }
     setStatus('Menerjemahkan...');
     try {
-      var url = 'https://api.mymemory.translated.net/get?q=' +
+      var URL_AI = 'https://asisten-kacamata.hosnanbajuri460.workers.dev'; +
         encodeURIComponent(potong(teks)) +
         '&langpair=' + encodeURIComponent(src + '|' + target);
       if (EMAIL_MYMEMORY) url += '&de=' + encodeURIComponent(EMAIL_MYMEMORY);
@@ -576,8 +571,7 @@
         kirim(teks);
         return;
       }
-
-      asliEl.textContent = teks;
+ asliEl.textContent = teks;
       if (hasil.isFinal) {
         terjemah(teks, src, target);
       } else {
