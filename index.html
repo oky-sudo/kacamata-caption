@@ -83,7 +83,8 @@
     color: var(--redup);
   }
   .splash-bawah strong { font-size: 22px; letter-spacing: 0.06em; color: var(--biru); }
- /* ===== Latar dan penunjuk scroll ===== */
+
+  /* ===== Latar dan penunjuk scroll ===== */
   .progres {
     position: fixed;
     top: 0;
@@ -201,7 +202,8 @@
 
   .baris { display: grid; gap: 14px; }
   .hasil { margin-top: 14px; }
- /* ===== Tombol ===== */
+
+  /* ===== Tombol ===== */
   button {
     padding: 15px 28px;
     border: 0;
@@ -221,6 +223,10 @@
   button.stop { background: linear-gradient(135deg, #ff9bb0, #f0627f); box-shadow: 0 8px 20px rgba(240, 98, 127, 0.3); }
   button.ghost { color: var(--biru); background: #ffffff; border: 1.5px solid var(--garis); box-shadow: none; font-weight: 600; }
   button:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+
+  button.ghost.aktif { color: #ffffff; background: linear-gradient(135deg, var(--biru-terang), var(--biru)); border: 0; box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3); }
+  .ai { margin-top: 14px; }
+  .catatan strong { color: var(--teks); }
   .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--redup); }
   .status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #b6c7d8; }
   body.tersambung .status::before { background: #38c98d; box-shadow: 0 0 8px #38c98d; }
@@ -299,6 +305,7 @@
 <div class="blob b1"></div>
 <div class="blob b2"></div>
 <div class="blob b3"></div>
+
 <section class="hero">
   <div class="hero-isi" id="heroIsi">
     <div class="hero-anim">
@@ -319,7 +326,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
   </div>
 </section>
-<main class="isi">
+ <main class="isi">
   <section class="bagian">
     <p class="label muncul">Cara kerja</p>
     <h2 class="jdl muncul">Tiga langkah sederhana</h2>
@@ -353,6 +360,7 @@
         <button id="btnTes" class="ghost" disabled>Kirim teks tes</button>
         <div class="status" id="status">Belum tersambung</div>
       </div>
+
       <div class="kartu muncul" style="--i:1">
         <h3 class="jk">Bahasa</h3>
         <label>Bahasa yang diucapkan
@@ -397,7 +405,13 @@
       </div>
     </div>
 
-    <div class="kartu hasil muncul" style="--i:2">
+    <div class="kartu ai muncul" style="--i:2">
+      <h3 class="jk">Asisten AI</h3>
+      <button id="btnAI" class="ghost">Mode AI: mati</button>
+      <p class="catatan">Setelah Mode AI hidup dan mikrofon mendengarkan, teks percakapan tetap tampil seperti biasa. Ucapkan <strong>“Asisten Oky”</strong> lalu pertanyaan Anda untuk memanggil AI. Jawaban tampil di kacamata per halaman. AI tetap aktif sampai Anda mengucapkan <strong>“kerja bagus”</strong>.</p>
+    </div>
+
+    <div class="kartu hasil muncul" style="--i:3">
       <h3 class="jk">Teks</h3>
       <div id="teks">Teks yang dikenali akan muncul di sini.</div>
       <div id="asli"></div>
@@ -406,13 +420,14 @@
 </main>
 
 <footer>Kacamata Caption · dibuat oleh <strong>Oky</strong></footer>
-
-<script>
+ <script>
   document.body.classList.add('js');
   var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   var RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   var MAX_KIRIM    = 80;
   var EMAIL_MYMEMORY = '';   // isi dengan email Anda agar kuota terjemahan harian naik
+  var URL_AI = 'https://asisten-kacamata.hosnanbajuri460.workers.dev';
+
   var btnSambung = document.getElementById('btnSambung');
   var btnDengar  = document.getElementById('btnDengar');
   var btnTes     = document.getElementById('btnTes');
@@ -460,7 +475,8 @@
     }
     sending = false;
   }
- // ----- Terjemahan (MyMemory, gratis tanpa kunci) -----
+
+  // ----- Terjemahan (MyMemory, gratis tanpa kunci) -----
   function kodeBahasa(l) {
     return l.indexOf('zh') === 0 ? 'zh-CN' : l.split('-')[0];
   }
@@ -484,7 +500,7 @@
     }
     setStatus('Menerjemahkan...');
     try {
-      var URL_AI = 'https://asisten-kacamata.hosnanbajuri460.workers.dev'; +
+      var url = 'https://api.mymemory.translated.net/get?q=' +
         encodeURIComponent(potong(teks)) +
         '&langpair=' + encodeURIComponent(src + '|' + target);
       if (EMAIL_MYMEMORY) url += '&de=' + encodeURIComponent(EMAIL_MYMEMORY);
@@ -522,7 +538,7 @@
         filters: [{ services: [SERVICE_UUID] }, { namePrefix: 'Kacamata' }],
         optionalServices: [SERVICE_UUID]
       });
-      device.addEventListener('gattserverdisconnected', function () {
+ device.addEventListener('gattserverdisconnected', function () {
         rx = null;
         btnDengar.disabled = true;
         btnTes.disabled = true;
@@ -560,6 +576,15 @@
     rec.onresult = function (e) {
       var hasil = e.results[e.results.length - 1];
       var teks = hasil[0].transcript.trim();
+      if (modeAI) {
+        if (sesiAI) {
+          if (hasil.isFinal) { prosesAI(teks); }
+          return;
+        }
+        if (hasil.isFinal) {
+          if (adaKataPanggil(teks)) { prosesAI(teks); return; }
+        }
+      }
       var src = kodeBahasa(selSuara.value);
       var target = selTerjemah.value;
 
@@ -571,7 +596,8 @@
         kirim(teks);
         return;
       }
- asliEl.textContent = teks;
+
+      asliEl.textContent = teks;
       if (hasil.isFinal) {
         terjemah(teks, src, target);
       } else {
@@ -625,6 +651,146 @@
     }
   };
 
+  // ----- Asisten AI -----
+  var btnAI = document.getElementById('btnAI');
+  var modeAI = false;
+  var sesiAI = false;
+  var riwayatAI = [];
+  var idTampil = 0;
+  var KOLOM = 10;   // sesuai TEXT_SIZE 2 di kacamata (10 huruf per baris)
+  var BARIS = 4;    // 4 baris per halaman
+  var POLA_PANGGIL = /^(halo |hai )?asisten (oky|oki|okey|okie|okki|oke|okay)( |$)/;
+  var KATA_AKHIR = 'kerja bagus';
+  var SALAM_AKHIR = 'Senang bisa membantu, aku asisten Oky.';
+
+  function tidur(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+
+  function bersihAI(s) {
+    return s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+ function bungkus(teks) {
+    var kata = teks.split(' ');
+    var baris = [];
+    var cur = '';
+    for (var i = 0; i < kata.length; i++) {
+      var w = kata[i];
+      if (!w) { continue; }
+      while (w.length > KOLOM) {
+        if (cur) { baris.push(cur); cur = ''; }
+        baris.push(w.slice(0, KOLOM));
+        w = w.slice(KOLOM);
+      }
+      if (!cur) { cur = w; }
+      else if (cur.length + 1 + w.length <= KOLOM) { cur += ' ' + w; }
+      else { baris.push(cur); cur = w; }
+    }
+    if (cur) { baris.push(cur); }
+    return baris;
+  }
+
+  function halamanDari(teks) {
+    var baris = bungkus(bersihkan(teks).trim());
+    var hlm = [];
+    for (var i = 0; i < baris.length; i += BARIS) {
+      hlm.push(baris.slice(i, i + BARIS).join(' '));
+    }
+    return hlm;
+  }
+
+  async function tampilkanJawaban(teks) {
+    idTampil++;
+    var saya = idTampil;
+    var hlm = halamanDari(teks);
+    for (var i = 0; i < hlm.length; i++) {
+      if (saya !== idTampil) { return; }
+      kirim(hlm[i]);
+      await tidur(3500);
+    }
+  }
+
+  function akhiriSesi() {
+    sesiAI = false;
+    riwayatAI = [];
+    asliEl.textContent = '';
+    teksEl.textContent = SALAM_AKHIR;
+    tampilkanJawaban(SALAM_AKHIR);
+    if (modeAI) { setStatus('Mode AI: ucapkan "Asisten Oky" untuk bertanya'); }
+  }
+
+  async function tanyaAI(pertanyaan) {
+    if (URL_AI.indexOf('https://') !== 0) {
+      setStatus('Isi dulu alamat Worker di kode (URL_AI)');
+      kirim('AI belum diatur');
+      return;
+    }
+    setStatus('AI sedang berpikir...');
+    idTampil++;
+    kirim('...');
+    try {
+      var r = await fetch(URL_AI, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pertanyaan: pertanyaan, riwayat: riwayatAI.slice(-6) })
+      });
+      var d = await r.json();
+      if (!sesiAI) { return; }
+      if (!d.jawaban) {
+        setStatus('AI gagal: ' + (d.error ? d.error : 'tidak ada jawaban'));
+        kirim('AI gagal');
+        return;
+      }
+      riwayatAI.push({ role: 'user', text: pertanyaan });
+      riwayatAI.push({ role: 'model', text: d.jawaban });
+      teksEl.textContent = d.jawaban;
+      setStatus('Mode AI aktif');
+      tampilkanJawaban(d.jawaban);
+    } catch (err) {
+      setStatus('AI gagal: ' + err.message);
+      kirim('AI gagal');
+    }
+  }
+
+  function adaKataPanggil(teks) {
+    return POLA_PANGGIL.test(bersihAI(teks));
+  }
+
+  function prosesAI(teks) {
+    var t = bersihAI(teks);
+    var dipanggil = POLA_PANGGIL.test(t);
+    if (dipanggil) { t = t.replace(POLA_PANGGIL, '').trim(); }
+    if (!sesiAI) {
+      if (!dipanggil) { return; }
+      sesiAI = true;
+      setStatus('Mode AI aktif');
+    }
+    if (t.indexOf(KATA_AKHIR) >= 0) { akhiriSesi(); return; }
+    if (!t) {
+      teksEl.textContent = 'Ya, silakan bertanya.';
+      tampilkanJawaban('Ya silakan bertanya');
+      return;
+    }
+    asliEl.textContent = 'Anda: ' + t;
+    tanyaAI(t);
+  }
+
+  btnAI.onclick = function () {
+    modeAI = !modeAI;
+    if (modeAI) {
+      btnAI.textContent = 'Mode AI: hidup';
+      btnAI.classList.add('aktif');
+      if (mendengar) { setStatus('Mode AI: ucapkan "Asisten Oky" untuk bertanya'); }
+      else { setStatus('Mode AI hidup. Tekan "Mulai mendengarkan".'); }
+    } else {
+      btnAI.textContent = 'Mode AI: mati';
+      btnAI.classList.remove('aktif');
+      sesiAI = false;
+      riwayatAI = [];
+      idTampil++;
+      if (mendengar) { setStatus('Mendengarkan...'); }
+      else { setStatus('Siap'); }
+    }
+  };
+
   // ----- Efek halaman: layar pembuka dan scroll -----
   var splash = document.getElementById('splash');
   var splashTutup = false;
@@ -633,7 +799,7 @@
     if (splashTutup) return;
     splashTutup = true;
     var sisa = 2400 - (Date.now() - waktuMulai);
-    if (sisa < 0) { sisa = 0; }
+ if (sisa < 0) { sisa = 0; }
     setTimeout(function () {
       splash.classList.add('selesai');
       setTimeout(function () {
@@ -659,6 +825,7 @@
   } else {
     for (var k2 = 0; k2 < elemen.length; k2++) { elemen[k2].classList.add('tampil'); }
   }
+
   var progres = document.getElementById('progres');
   var heroIsi = document.getElementById('heroIsi');
   var menunggu = false;
