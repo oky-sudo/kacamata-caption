@@ -227,7 +227,7 @@
   button.ghost.aktif { color: #ffffff; background: linear-gradient(135deg, var(--biru-terang), var(--biru)); border: 0; box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3); }
   .ai { margin-top: 14px; }
   .catatan strong { color: var(--teks); }
-  .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--redup); }
+   .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--redup); }
   .status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #b6c7d8; }
   body.tersambung .status::before { background: #38c98d; box-shadow: 0 0 8px #38c98d; }
   body.mendengar .status::before { background: var(--biru); animation: denyut 1.2s ease-in-out infinite; }
@@ -261,6 +261,85 @@
   }
   #asli { min-height: 1.2em; margin-top: 10px; font-size: 14px; font-style: italic; color: var(--redup); overflow-wrap: anywhere; }
 
+  /* ===== Obrolan AI ===== */
+  .chat { margin-top: 14px; }
+  .obrolan {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 150px;
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 4px 2px 10px;
+  }
+  .kosong { margin: auto; padding: 18px 0; text-align: center; color: var(--redup); }
+  .kosong p { margin: 8px 0 0; font-size: 16px; }
+  .bintang { width: 44px; color: var(--biru); }
+  .gelembung {
+    max-width: 88%;
+    padding: 11px 15px;
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .gelembung.saya {
+    align-self: flex-end;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--biru-terang), var(--biru));
+    border-radius: 18px 18px 4px 18px;
+  }
+  .gelembung.ai {
+    align-self: flex-start;
+    color: var(--teks);
+    background: #f1f8ff;
+    border: 1px solid var(--garis);
+    border-radius: 18px 18px 18px 4px;
+  }
+  .gelembung.ketik { display: flex; gap: 5px; padding: 14px 16px; }
+  .gelembung.ketik i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--biru-muda);
+    animation: loncat 1.2s ease-in-out infinite;
+  }
+  .gelembung.ketik i:nth-child(2) { animation-delay: 0.15s; }
+  .gelembung.ketik i:nth-child(3) { animation-delay: 0.3s; }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 6px 6px 6px 18px;
+    background: #ffffff;
+    border: 1.5px solid var(--garis);
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(47, 139, 230, 0.1);
+  }
+  .bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 0;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--teks);
+    background: transparent;
+    border: 0;
+    outline: none;
+  }
+  .kartu .bar button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+  }
+  .bar button svg { width: 22px; height: 22px; }
+  .bar button.rekam { color: #ffffff; background: linear-gradient(135deg, #ff9bb0, #f0627f); border: 0; animation: denyut 1.2s ease-in-out infinite; }
+
   footer { position: relative; z-index: 1; padding: 48px 20px 40px; text-align: center; font-size: 13px; color: var(--redup); }
   footer strong { color: var(--biru); }
 
@@ -269,7 +348,7 @@
     .isi { max-width: 980px; }
     .logo-besar { width: 140px; }
     .sub { font-size: 18px; }
-    h2.jdl { font-size: 34px; }
+   h2.jdl { font-size: 34px; }
     .langkah { grid-template-columns: repeat(3, 1fr); }
     .langkah .kartu { display: block; text-align: center; }
     .nomor { margin: 0 auto 12px; }
@@ -326,7 +405,8 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
   </div>
 </section>
- <main class="isi">
+
+<main class="isi">
   <section class="bagian">
     <p class="label muncul">Cara kerja</p>
     <h2 class="jdl muncul">Tiga langkah sederhana</h2>
@@ -405,10 +485,24 @@
       </div>
     </div>
 
-    <div class="kartu ai muncul" style="--i:2">
-      <h3 class="jk">Asisten AI</h3>
-      <button id="btnAI" class="ghost">Mode AI: mati</button>
-      <p class="catatan">Setelah Mode AI hidup dan mikrofon mendengarkan, teks percakapan tetap tampil seperti biasa. Ucapkan <strong>“Asisten Oky”</strong> lalu pertanyaan Anda untuk memanggil AI. Jawaban tampil di kacamata per halaman. AI tetap aktif sampai Anda mengucapkan <strong>“kerja bagus”</strong>.</p>
+    <div class="kartu chat muncul" style="--i:2">
+      <h3 class="jk">Asisten Oky</h3>
+      <div class="obrolan" id="obrolan">
+        <div class="kosong" id="kosong">
+          <svg class="bintang" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M24 4V16M24 32V44M4 24H16M32 24H44M10 10L18 18M30 30L38 38M38 10L30 18M18 30L10 38"/></svg>
+          <p>Ada yang ingin Anda tanyakan?</p>
+        </div>
+      </div>
+      <div class="bar">
+        <input id="inputTanya" type="text" placeholder="Tanya Asisten Oky" autocomplete="off" enterkeyhint="send">
+        <button id="btnMik" class="bulat ghost" aria-label="Bicara">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button id="btnKirim" class="bulat" aria-label="Kirim">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+      <p class="catatan">Obrolan ini hanya tampil di website. Untuk memanggil AI di layar kacamata, tekan “Mulai mendengarkan” lalu ucapkan <strong>“Asisten Oky”</strong> dan pertanyaan Anda. AI di kacamata tetap aktif sampai Anda mengucapkan <strong>“kerja bagus”</strong>.</p>
     </div>
 
     <div class="kartu hasil muncul" style="--i:3">
@@ -420,15 +514,15 @@
 </main>
 
 <footer>Kacamata Caption · dibuat oleh <strong>Oky</strong></footer>
- <script>
+
+<script>
   document.body.classList.add('js');
   var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   var RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   var MAX_KIRIM    = 80;
   var EMAIL_MYMEMORY = '';   // isi dengan email Anda agar kuota terjemahan harian naik
   var URL_AI = 'https://asisten-kacamata.hosnanbajuri460.workers.dev';
-
-  var btnSambung = document.getElementById('btnSambung');
+ var btnSambung = document.getElementById('btnSambung');
   var btnDengar  = document.getElementById('btnDengar');
   var btnTes     = document.getElementById('btnTes');
   var statusEl   = document.getElementById('status');
@@ -538,7 +632,7 @@
         filters: [{ services: [SERVICE_UUID] }, { namePrefix: 'Kacamata' }],
         optionalServices: [SERVICE_UUID]
       });
- device.addEventListener('gattserverdisconnected', function () {
+      device.addEventListener('gattserverdisconnected', function () {
         rx = null;
         btnDengar.disabled = true;
         btnTes.disabled = true;
@@ -547,7 +641,7 @@
         document.body.classList.remove('tersambung');
       });
       var server = await device.gatt.connect();
-      var service = await server.getPrimaryService(SERVICE_UUID);
+     var service = await server.getPrimaryService(SERVICE_UUID);
       rx = await service.getCharacteristic(RX_UUID);
       btnDengar.disabled = false;
       btnTes.disabled = false;
@@ -576,14 +670,12 @@
     rec.onresult = function (e) {
       var hasil = e.results[e.results.length - 1];
       var teks = hasil[0].transcript.trim();
-      if (modeAI) {
-        if (sesiAI) {
-          if (hasil.isFinal) { prosesAI(teks); }
-          return;
-        }
-        if (hasil.isFinal) {
-          if (adaKataPanggil(teks)) { prosesAI(teks); return; }
-        }
+      if (sesiAI) {
+        if (hasil.isFinal) { prosesAI(teks); }
+        return;
+      }
+      if (hasil.isFinal) {
+        if (adaKataPanggil(teks)) { prosesAI(teks); return; }
       }
       var src = kodeBahasa(selSuara.value);
       var target = selTerjemah.value;
@@ -611,7 +703,9 @@
     };
     rec.onend = function () {
       if (mendengar) {
-        try { rec.start(); } catch (err) {}
+        if (!jedaUtama) {
+          try { rec.start(); } catch (err) {}
+        }
       }
     };
   }
@@ -639,7 +733,7 @@
       btnDengar.textContent = 'Berhenti mendengarkan';
       btnDengar.classList.add('stop');
       document.body.classList.add('mendengar');
-      setStatus('Mendengarkan...');
+      setStatus('Mendengarkan. Ucapkan “Asisten Oky” untuk memanggil AI di kacamata.');
     } else {
       mendengar = false;
       rec.stop();
@@ -652,8 +746,6 @@
   };
 
   // ----- Asisten AI -----
-  var btnAI = document.getElementById('btnAI');
-  var modeAI = false;
   var sesiAI = false;
   var riwayatAI = [];
   var idTampil = 0;
@@ -668,12 +760,13 @@
   function bersihAI(s) {
     return s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   }
- function bungkus(teks) {
+
+  function bungkus(teks) {
     var kata = teks.split(' ');
     var baris = [];
     var cur = '';
     for (var i = 0; i < kata.length; i++) {
-      var w = kata[i];
+     var w = kata[i];
       if (!w) { continue; }
       while (w.length > KOLOM) {
         if (cur) { baris.push(cur); cur = ''; }
@@ -714,7 +807,7 @@
     asliEl.textContent = '';
     teksEl.textContent = SALAM_AKHIR;
     tampilkanJawaban(SALAM_AKHIR);
-    if (modeAI) { setStatus('Mode AI: ucapkan "Asisten Oky" untuk bertanya'); }
+    setStatus('Mendengarkan. Ucapkan “Asisten Oky” untuk memanggil AI di kacamata.');
   }
 
   async function tanyaAI(pertanyaan) {
@@ -730,7 +823,7 @@
       var r = await fetch(URL_AI, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pertanyaan: pertanyaan, riwayat: riwayatAI.slice(-6) })
+        body: JSON.stringify({ pertanyaan: pertanyaan, riwayat: riwayatAI.slice(-6), mode: 'kacamata' })
       });
       var d = await r.json();
       if (!sesiAI) { return; }
@@ -742,7 +835,7 @@
       riwayatAI.push({ role: 'user', text: pertanyaan });
       riwayatAI.push({ role: 'model', text: d.jawaban });
       teksEl.textContent = d.jawaban;
-      setStatus('Mode AI aktif');
+      setStatus('AI kacamata aktif');
       tampilkanJawaban(d.jawaban);
     } catch (err) {
       setStatus('AI gagal: ' + err.message);
@@ -761,7 +854,7 @@
     if (!sesiAI) {
       if (!dipanggil) { return; }
       sesiAI = true;
-      setStatus('Mode AI aktif');
+      setStatus('AI kacamata aktif');
     }
     if (t.indexOf(KATA_AKHIR) >= 0) { akhiriSesi(); return; }
     if (!t) {
@@ -773,21 +866,112 @@
     tanyaAI(t);
   }
 
-  btnAI.onclick = function () {
-    modeAI = !modeAI;
-    if (modeAI) {
-      btnAI.textContent = 'Mode AI: hidup';
-      btnAI.classList.add('aktif');
-      if (mendengar) { setStatus('Mode AI: ucapkan "Asisten Oky" untuk bertanya'); }
-      else { setStatus('Mode AI hidup. Tekan "Mulai mendengarkan".'); }
-    } else {
-      btnAI.textContent = 'Mode AI: mati';
-      btnAI.classList.remove('aktif');
-      sesiAI = false;
-      riwayatAI = [];
-      idTampil++;
-      if (mendengar) { setStatus('Mendengarkan...'); }
-      else { setStatus('Siap'); }
+  // ----- Obrolan AI di website -----
+  var obrolanEl = document.getElementById('obrolan');
+  var kosongEl = document.getElementById('kosong');
+  var inputTanya = document.getElementById('inputTanya');
+  var btnKirim = document.getElementById('btnKirim');
+  var btnMik = document.getElementById('btnMik');
+  var riwayatChat = [];
+  var sedangChat = false;
+  var recObrol = null;
+  var sedangMik = false;
+  var jedaUtama = false;
+
+  function rapikan(s) {
+    return s.replace(/\*\*/g, '').replace(/^#+\s*/gm, '').replace(/^\s*\*\s+/gm, '- ').trim();
+  }
+
+  function tambahGelembung(teks, kelas) {
+    if (kosongEl) { kosongEl.style.display = 'none'; }
+    var el = document.createElement('div');
+    el.className = 'gelembung ' + kelas;
+    el.textContent = teks;
+    obrolanEl.appendChild(el);
+    obrolanEl.scrollTop = obrolanEl.scrollHeight;
+    return el;
+  }
+
+  async function kirimChat() {
+    var t = inputTanya.value.trim();
+    if (!t) { return; }
+    if (sedangChat) { return; }
+     if (URL_AI.indexOf('https://') !== 0) {
+      tambahGelembung('Alamat server AI belum diisi di kode (URL_AI).', 'ai');
+      return;
+    }
+    sedangChat = true;
+    inputTanya.value = '';
+    tambahGelembung(t, 'saya');
+    var ketik = tambahGelembung('', 'ai ketik');
+    ketik.innerHTML = '<i></i><i></i><i></i>';
+    try {
+      var r = await fetch(URL_AI, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pertanyaan: t, riwayat: riwayatChat.slice(-10), mode: 'chat' })
+      });
+      var d = await r.json();
+      ketik.className = 'gelembung ai';
+      if (d.jawaban) {
+        var teksJawab = rapikan(d.jawaban);
+        ketik.textContent = teksJawab;
+        riwayatChat.push({ role: 'user', text: t });
+        riwayatChat.push({ role: 'model', text: teksJawab });
+      } else {
+        ketik.textContent = 'AI gagal menjawab: ' + (d.error ? d.error : 'tidak ada jawaban');
+      }
+    } catch (err) {
+      ketik.className = 'gelembung ai';
+      ketik.textContent = 'Tidak bisa menghubungi AI: ' + err.message;
+    }
+    obrolanEl.scrollTop = obrolanEl.scrollHeight;
+    sedangChat = false;
+  }
+
+  btnKirim.onclick = kirimChat;
+  inputTanya.onkeydown = function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); kirimChat(); }
+  };
+
+  if (SR) {
+    recObrol = new SR();
+    recObrol.continuous = false;
+    recObrol.interimResults = true;
+    recObrol.onresult = function (e) {
+      var t = '';
+      for (var i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; }
+      inputTanya.value = t;
+    };
+    recObrol.onend = function () {
+      sedangMik = false;
+      btnMik.classList.remove('rekam');
+      if (jedaUtama) {
+        jedaUtama = false;
+        if (mendengar) { try { rec.start(); } catch (err) {} }
+      }
+      if (inputTanya.value.trim()) { kirimChat(); }
+    };
+  } else {
+    btnMik.disabled = true;
+  }
+
+  btnMik.onclick = async function () {
+    if (!recObrol) { return; }
+    if (sedangMik) { recObrol.stop(); return; }
+    recObrol.lang = selSuara.value;
+    if (mendengar) {
+      jedaUtama = true;
+      try { rec.stop(); } catch (err) {}
+      await tidur(400);
+    }
+    try {
+      recObrol.start();
+      sedangMik = true;
+      btnMik.classList.add('rekam');
+    } catch (err) {
+      sedangMik = false;
+      jedaUtama = false;
     }
   };
 
@@ -799,7 +983,7 @@
     if (splashTutup) return;
     splashTutup = true;
     var sisa = 2400 - (Date.now() - waktuMulai);
- if (sisa < 0) { sisa = 0; }
+    if (sisa < 0) { sisa = 0; }
     setTimeout(function () {
       splash.classList.add('selesai');
       setTimeout(function () {
