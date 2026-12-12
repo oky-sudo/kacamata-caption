@@ -227,7 +227,7 @@
   button.ghost.aktif { color: #ffffff; background: linear-gradient(135deg, var(--biru-terang), var(--biru)); border: 0; box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3); }
   .ai { margin-top: 14px; }
   .catatan strong { color: var(--teks); }
-   .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--redup); }
+ .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--redup); }
   .status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #b6c7d8; }
   body.tersambung .status::before { background: #38c98d; box-shadow: 0 0 8px #38c98d; }
   body.mendengar .status::before { background: var(--biru); animation: denyut 1.2s ease-in-out infinite; }
@@ -340,15 +340,26 @@
   .bar button svg { width: 22px; height: 22px; }
   .bar button.rekam { color: #ffffff; background: linear-gradient(135deg, #ff9bb0, #f0627f); border: 0; animation: denyut 1.2s ease-in-out infinite; }
 
+  .kursor::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--biru);
+    animation: kedip 0.8s steps(1) infinite;
+  }
+  @keyframes kedip { 50% { opacity: 0; } }
+
   footer { position: relative; z-index: 1; padding: 48px 20px 40px; text-align: center; font-size: 13px; color: var(--redup); }
   footer strong { color: var(--biru); }
-
-  /* ===== Layar lebar (laptop) ===== */
+/* ===== Layar lebar (laptop) ===== */
   @media (min-width: 900px) {
     .isi { max-width: 980px; }
     .logo-besar { width: 140px; }
     .sub { font-size: 18px; }
-   h2.jdl { font-size: 34px; }
+    h2.jdl { font-size: 34px; }
     .langkah { grid-template-columns: repeat(3, 1fr); }
     .langkah .kartu { display: block; text-align: center; }
     .nomor { margin: 0 auto 12px; }
@@ -442,7 +453,7 @@
       </div>
 
       <div class="kartu muncul" style="--i:1">
-        <h3 class="jk">Bahasa</h3>
+     <h3 class="jk">Bahasa</h3>
         <label>Bahasa yang diucapkan
           <select id="bahasaSuara">
             <option value="id-ID" selected>Indonesia</option>
@@ -517,12 +528,13 @@
 
 <script>
   document.body.classList.add('js');
-  var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+   var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   var RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   var MAX_KIRIM    = 80;
   var EMAIL_MYMEMORY = '';   // isi dengan email Anda agar kuota terjemahan harian naik
   var URL_AI = 'https://asisten-kacamata.hosnanbajuri460.workers.dev';
- var btnSambung = document.getElementById('btnSambung');
+
+  var btnSambung = document.getElementById('btnSambung');
   var btnDengar  = document.getElementById('btnDengar');
   var btnTes     = document.getElementById('btnTes');
   var statusEl   = document.getElementById('status');
@@ -539,6 +551,43 @@
   var enc = new TextEncoder();
 
   function setStatus(s) { statusEl.textContent = s; }
+
+  // ----- Animasi mengetik huruf demi huruf (di website) -----
+  var KETIK_MS = 22;   // jeda antar huruf. Makin kecil makin cepat
+
+  function ketikTeks(el, target, tiapLangkah) {
+    var st = el._ketik;
+    if (!st) {
+      st = { tampil: '', target: '', timer: null };
+      el._ketik = st;
+    }
+    // pertahankan bagian awal yang sama supaya tidak mengetik ulang dari awal
+    var sama = 0;
+    var maks = Math.min(st.tampil.length, target.length);
+    while (sama < maks && st.tampil.charAt(sama) === target.charAt(sama)) { sama++; }
+    st.tampil = st.tampil.slice(0, sama);
+    st.target = target;
+    el.textContent = st.tampil;
+    if (st.timer) { return; }
+    if (st.tampil.length >= st.target.length) { return; }
+    el.classList.add('kursor');
+    st.timer = setInterval(function () {
+      var sisa = st.target.length - st.tampil.length;
+      if (sisa <= 0) {
+        clearInterval(st.timer);
+        st.timer = null;
+        el.classList.remove('kursor');
+        return;
+      }
+      var langkah = 1;
+      if (sisa > 140) { langkah = 5; }
+      else if (sisa > 70) { langkah = 3; }
+      else if (sisa > 35) { langkah = 2; }
+      st.tampil = st.target.slice(0, st.tampil.length + langkah);
+      el.textContent = st.tampil;
+      if (tiapLangkah) { tiapLangkah(); }
+    }, KETIK_MS);
+  }
 
   function bersihkan(s) {
     return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '');
@@ -597,7 +646,7 @@
       var url = 'https://api.mymemory.translated.net/get?q=' +
         encodeURIComponent(potong(teks)) +
         '&langpair=' + encodeURIComponent(src + '|' + target);
-      if (EMAIL_MYMEMORY) url += '&de=' + encodeURIComponent(EMAIL_MYMEMORY);
+     if (EMAIL_MYMEMORY) url += '&de=' + encodeURIComponent(EMAIL_MYMEMORY);
       var r = await fetch(url);
       var d = await r.json();
       var hasil = d && d.responseData && d.responseData.translatedText;
@@ -611,7 +660,7 @@
         return;
       }
       hasil = dekode(hasil);
-      teksEl.textContent = hasil;
+      ketikTeks(teksEl, hasil);
       kirim(hasil);
       setStatus('Mendengarkan...');
     } catch (err) {
@@ -641,7 +690,7 @@
         document.body.classList.remove('tersambung');
       });
       var server = await device.gatt.connect();
-     var service = await server.getPrimaryService(SERVICE_UUID);
+      var service = await server.getPrimaryService(SERVICE_UUID);
       rx = await service.getCharacteristic(RX_UUID);
       btnDengar.disabled = false;
       btnTes.disabled = false;
@@ -683,7 +732,7 @@
       var tanpaTerjemah = (target === src);
       if (!target) { tanpaTerjemah = true; }
       if (tanpaTerjemah) {
-        teksEl.textContent = teks;
+        ketikTeks(teksEl, teks);
         asliEl.textContent = '';
         kirim(teks);
         return;
@@ -722,8 +771,7 @@
       if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
     } catch (err) {}
   }
-
-  btnDengar.onclick = function () {
+ btnDengar.onclick = function () {
     if (!rec) return;
     if (!mendengar) {
       mendengar = true;
@@ -766,7 +814,7 @@
     var baris = [];
     var cur = '';
     for (var i = 0; i < kata.length; i++) {
-     var w = kata[i];
+      var w = kata[i];
       if (!w) { continue; }
       while (w.length > KOLOM) {
         if (cur) { baris.push(cur); cur = ''; }
@@ -790,6 +838,9 @@
     return hlm;
   }
 
+  var MS_PER_HURUF_OLED = 40;   // perkiraan waktu mengetik tiap huruf di kacamata
+  var JEDA_SLIDE = 1300;        // jeda setelah teks selesai diketik, sebelum ganti slide
+
   async function tampilkanJawaban(teks) {
     idTampil++;
     var saya = idTampil;
@@ -797,7 +848,7 @@
     for (var i = 0; i < hlm.length; i++) {
       if (saya !== idTampil) { return; }
       kirim(hlm[i]);
-      await tidur(3500);
+      await tidur(400 + hlm[i].length * MS_PER_HURUF_OLED + JEDA_SLIDE);
     }
   }
 
@@ -805,7 +856,7 @@
     sesiAI = false;
     riwayatAI = [];
     asliEl.textContent = '';
-    teksEl.textContent = SALAM_AKHIR;
+    ketikTeks(teksEl, SALAM_AKHIR);
     tampilkanJawaban(SALAM_AKHIR);
     setStatus('Mendengarkan. Ucapkan “Asisten Oky” untuk memanggil AI di kacamata.');
   }
@@ -834,7 +885,7 @@
       }
       riwayatAI.push({ role: 'user', text: pertanyaan });
       riwayatAI.push({ role: 'model', text: d.jawaban });
-      teksEl.textContent = d.jawaban;
+      ketikTeks(teksEl, d.jawaban);
       setStatus('AI kacamata aktif');
       tampilkanJawaban(d.jawaban);
     } catch (err) {
@@ -846,8 +897,7 @@
   function adaKataPanggil(teks) {
     return POLA_PANGGIL.test(bersihAI(teks));
   }
-
-  function prosesAI(teks) {
+ function prosesAI(teks) {
     var t = bersihAI(teks);
     var dipanggil = POLA_PANGGIL.test(t);
     if (dipanggil) { t = t.replace(POLA_PANGGIL, '').trim(); }
@@ -858,7 +908,7 @@
     }
     if (t.indexOf(KATA_AKHIR) >= 0) { akhiriSesi(); return; }
     if (!t) {
-      teksEl.textContent = 'Ya, silakan bertanya.';
+      ketikTeks(teksEl, 'Ya, silakan bertanya.');
       tampilkanJawaban('Ya silakan bertanya');
       return;
     }
@@ -896,7 +946,7 @@
     var t = inputTanya.value.trim();
     if (!t) { return; }
     if (sedangChat) { return; }
-     if (URL_AI.indexOf('https://') !== 0) {
+    if (URL_AI.indexOf('https://') !== 0) {
       tambahGelembung('Alamat server AI belum diisi di kode (URL_AI).', 'ai');
       return;
     }
@@ -915,7 +965,7 @@
       ketik.className = 'gelembung ai';
       if (d.jawaban) {
         var teksJawab = rapikan(d.jawaban);
-        ketik.textContent = teksJawab;
+        ketikTeks(ketik, teksJawab, function () { obrolanEl.scrollTop = obrolanEl.scrollHeight; });
         riwayatChat.push({ role: 'user', text: t });
         riwayatChat.push({ role: 'model', text: teksJawab });
       } else {
@@ -974,8 +1024,7 @@
       jedaUtama = false;
     }
   };
-
-  // ----- Efek halaman: layar pembuka dan scroll -----
+ // ----- Efek halaman: layar pembuka dan scroll -----
   var splash = document.getElementById('splash');
   var splashTutup = false;
   var waktuMulai = Date.now();
