@@ -5,408 +5,504 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7fbff">
 <title>Kacamata Caption</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-  :root {
-    --biru: #2f8be6;
-    --biru-terang: #5db4ff;
-    --biru-muda: #9bd0ff;
-    --biru-pucat: #dcedff;
-    --teks: #10304f;
-    --redup: #5b7a96;
-    --garis: rgba(47, 139, 230, 0.2);
-    --bayang: 0 12px 32px rgba(47, 139, 230, 0.14);
-    color-scheme: light;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; background: #f7fbff; }
-  body {
-    margin: 0;
-    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--teks);
-    background: linear-gradient(180deg, #f7fbff 0%, #e9f4ff 45%, #f7fbff 100%);
-    overflow-x: hidden;
-  }
-  @keyframes naik { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  @keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+:root {
+  --biru: #2f8be6;
+  --biru-terang: #5db4ff;
+  --biru-muda: #9bd0ff;
+  --biru-pucat: #dcedff;
+  --teks: #10304f;
+  --redup: #5b7a96;
+  --garis: rgba(47, 139, 230, 0.2);
+  --bayang: 0 12px 32px rgba(47, 139, 230, 0.14);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; background: #f7fbff; }
+body {
+  margin: 0;
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--teks);
+  background: linear-gradient(180deg, #f7fbff 0%, #e9f4ff 45%, #f7fbff 100%);
+  overflow-x: hidden;
+}
+@keyframes naik { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
-  /* ===== Layar pembuka ===== */
-  #splash {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: #ffffff;
-    transition: opacity 0.7s ease, visibility 0.7s;
-    animation: hilangSendiri 0.7s ease 4.8s forwards;
-  }
-  #splash.selesai { opacity: 0; visibility: hidden; }
-  @keyframes hilangSendiri { to { opacity: 0; visibility: hidden; } }
-  .splash-logo { width: 96px; color: var(--biru); animation: denyutLogo 2.2s ease-in-out infinite; }
-  .splash-logo * { stroke-dasharray: 100; stroke-dashoffset: 100; animation: gambar 1.4s ease forwards; }
-  .splash-logo *:nth-child(2) { animation-delay: 0.15s; }
-  .splash-logo *:nth-child(3) { animation-delay: 0.3s; }
-  .splash-logo *:nth-child(4) { animation-delay: 0.45s; }
-  .splash-logo *:nth-child(5) { animation-delay: 0.45s; }
-  @keyframes gambar { to { stroke-dashoffset: 0; } }
-  @keyframes denyutLogo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-  .splash-judul {
-    margin-top: 22px;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--teks);
-    opacity: 0;
-    animation: naik 0.8s ease 0.9s forwards;
-  }
-  .titik { display: flex; gap: 6px; margin-top: 18px; }
-  .titik i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--biru-muda);
-    animation: loncat 1.2s ease-in-out infinite;
-  }
-  .titik i:nth-child(2) { animation-delay: 0.15s; }
-  .titik i:nth-child(3) { animation-delay: 0.3s; }
-  @keyframes loncat { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-7px); opacity: 1; } }
-  .splash-bawah {
-    position: absolute;
-    bottom: 44px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 15px;
-    color: var(--redup);
-  }
-  .splash-bawah strong { font-size: 22px; letter-spacing: 0.06em; color: var(--biru); }
+/* ===== Layar pembuka ===== */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  transition: opacity 0.7s ease, visibility 0.7s;
+  animation: hilangSendiri 0.7s ease 4.8s forwards;
+}
+#splash.selesai { opacity: 0; visibility: hidden; }
+@keyframes hilangSendiri { to { opacity: 0; visibility: hidden; } }
+.splash-logo { width: 96px; color: var(--biru); animation: denyutLogo 2.2s ease-in-out infinite; }
+.splash-logo * { stroke-dasharray: 100; stroke-dashoffset: 100; animation: gambar 1.4s ease forwards; }
+.splash-logo *:nth-child(2) { animation-delay: 0.15s; }
+.splash-logo *:nth-child(3) { animation-delay: 0.3s; }
+.splash-logo *:nth-child(4) { animation-delay: 0.45s; }
+.splash-logo *:nth-child(5) { animation-delay: 0.45s; }
+@keyframes gambar { to { stroke-dashoffset: 0; } }
+@keyframes denyutLogo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.splash-judul {
+  margin-top: 22px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--teks);
+  opacity: 0;
+  animation: naik 0.8s ease 0.9s forwards;
+}
+.titik { display: flex; gap: 6px; margin-top: 18px; }
+.titik i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--biru-muda);
+  animation: loncat 1.2s ease-in-out infinite;
+}
+.titik i:nth-child(2) { animation-delay: 0.15s; }
+.titik i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes loncat { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-7px); opacity: 1; } }
+.splash-bawah {
+  position: absolute;
+  bottom: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 15px;
+  color: var(--redup);
+}
+.splash-bawah strong { font-size: 22px; letter-spacing: 0.06em; color: var(--biru); }
 
-  /* ===== Latar dan penunjuk scroll ===== */
-  .progres {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 3px;
-    z-index: 50;
-    border-radius: 0 3px 3px 0;
-    background: linear-gradient(90deg, #9bd0ff, #2f8be6);
-  }
-  .blob {
-    position: fixed;
-    z-index: 0;
-    width: 340px;
-    height: 340px;
-    border-radius: 50%;
-    filter: blur(70px);
-    opacity: 0.55;
-    pointer-events: none;
-    animation: hanyut 18s ease-in-out infinite alternate;
-  }
-  .b1 { top: -80px; left: -100px; background: #bfe0ff; }
-  .b2 { top: 35%; right: -140px; background: #d7ecff; animation-delay: -6s; }
-  .b3 { bottom: -120px; left: 15%; background: #c8e6ff; animation-delay: -11s; }
-  @keyframes hanyut { to { transform: translate3d(40px, 60px, 0) scale(1.15); } }
- /* ===== Hero ===== */
-  .hero {
-    position: relative;
-    z-index: 1;
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 24px 90px;
-    text-align: center;
-  }
-  .hero-anim { animation: naik 1s ease 2.5s both; }
-  .logo-besar {
-    width: 112px;
-    color: var(--biru);
-    filter: drop-shadow(0 8px 16px rgba(47, 139, 230, 0.3));
-    animation: melayang 5s ease-in-out infinite;
-  }
-  h1.judul {
-    margin: 18px 0 8px;
-    font-size: clamp(30px, 9vw, 46px);
-    line-height: 1.1;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    background: linear-gradient(135deg, #2f8be6, #6bbcff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .sub { max-width: 34ch; margin: 0 auto 26px; font-size: 16px; line-height: 1.55; color: var(--redup); }
-  .cue {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 26px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    font-size: 13px;
-    color: var(--redup);
-    animation: naik 1s ease 3s both;
-  }
-  .cue svg { width: 22px; animation: lompat 1.6s ease-in-out infinite; }
-  @keyframes lompat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+/* ===== Latar dan penunjuk scroll ===== */
+.progres {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  z-index: 50;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, #9bd0ff, #2f8be6);
+}
+.blob {
+  position: fixed;
+  z-index: 0;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: hanyut 18s ease-in-out infinite alternate;
+}
+.b1 { top: -80px; left: -100px; background: #bfe0ff; }
+.b2 { top: 35%; right: -140px; background: #d7ecff; animation-delay: -6s; }
+.b3 { bottom: -120px; left: 15%; background: #c8e6ff; animation-delay: -11s; }
+@keyframes hanyut { to { transform: translate3d(40px, 60px, 0) scale(1.15); } }
 
-  /* ===== Isi ===== */
-  .isi { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 0 18px; }
-  .bagian { padding: 56px 0 8px; text-align: center; }
-  .label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--biru); }
-  h2.jdl { margin: 6px 0 22px; font-size: 28px; line-height: 1.2; color: var(--teks); }
+/* ===== Hero ===== */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px 90px;
+  text-align: center;
+}
+.hero-anim { animation: naik 1s ease 2.5s both; }
+.logo-besar {
+  width: 112px;
+  color: var(--biru);
+  filter: drop-shadow(0 8px 16px rgba(47, 139, 230, 0.3));
+  animation: melayang 5s ease-in-out infinite;
+}
+h1.judul {
+  margin: 18px 0 8px;
+  font-size: clamp(30px, 9vw, 46px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  background: linear-gradient(135deg, #2f8be6, #6bbcff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sub { max-width: 34ch; margin: 0 auto 26px; font-size: 16px; line-height: 1.55; color: var(--redup); }
+.cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--redup);
+  animation: naik 1s ease 3s both;
+}
+.cue svg { width: 22px; animation: lompat 1.6s ease-in-out infinite; }
+@keyframes lompat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 
-  .js .muncul {
-    opacity: 0;
-    transform: translateY(26px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
-    transition-delay: calc(var(--i, 0) * 120ms);
-  }
-  .js .muncul.tampil { opacity: 1; transform: none; }
+/* ===== Isi ===== */
+.isi { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 0 18px; }
+.bagian { padding: 56px 0 8px; text-align: center; }
+.label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--biru); }
+h2.jdl { margin: 6px 0 22px; font-size: 28px; line-height: 1.2; color: var(--teks); }
 
-  .kartu {
-    padding: 20px;
-    text-align: left;
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid var(--garis);
-    border-radius: 24px;
-    box-shadow: var(--bayang);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-  .jk { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--biru); }
+.js .muncul {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition-delay: calc(var(--i, 0) * 120ms);
+}
+.js .muncul.tampil { opacity: 1; transform: none; }
 
-  .langkah { display: grid; gap: 14px; }
-  .langkah .kartu { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: start; }
-  .nomor {
-    grid-row: 1 / 3;
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--biru);
-    background: var(--biru-pucat);
-  }
-  .langkah h3 { margin: 2px 0 4px; font-size: 17px; }
-  .langkah p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--redup); }
+.kartu {
+  padding: 20px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--garis);
+  border-radius: 24px;
+  box-shadow: var(--bayang);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.jk { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--biru); }
 
-  .baris { display: grid; gap: 14px; }
-  .hasil { margin-top: 14px; }
+.langkah { display: grid; gap: 14px; }
+.langkah .kartu { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: start; }
+.nomor {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--biru);
+  background: var(--biru-pucat);
+}
+.langkah h3 { margin: 2px 0 4px; font-size: 17px; }
+.langkah p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--redup); }
 
-  /* ===== Tombol ===== */
-  button {
-    padding: 15px 28px;
-    border: 0;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    color: #ffffff;
-    background: linear-gradient(135deg, var(--biru-terang), var(--biru));
-    box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3);
-    transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
-    cursor: pointer;
-  }
-  button:active { transform: scale(0.97); }
-  .kartu button { display: block; width: 100%; margin: 10px 0 0; }
-  button.stop { background: linear-gradient(135deg, #ff9bb0, #f0627f); box-shadow: 0 8px 20px rgba(240, 98, 127, 0.3); }
-  button.ghost { color: var(--biru); background: #ffffff; border: 1.5px solid var(--garis); box-shadow: none; font-weight: 600; }
-  button:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+.baris { display: grid; gap: 14px; }
+.hasil { margin-top: 14px; }
 
-  button.ghost.aktif { color: #ffffff; background: linear-gradient(135deg, var(--biru-terang), var(--biru)); border: 0; box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3); }
-  .ai { margin-top: 14px; }
-  .catatan strong { color: var(--teks); }
- .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--redup); }
-  .status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #b6c7d8; }
-  body.tersambung .status::before { background: #38c98d; box-shadow: 0 0 8px #38c98d; }
-  body.mendengar .status::before { background: var(--biru); animation: denyut 1.2s ease-in-out infinite; }
-  @keyframes denyut { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: 0.5; } }
+/* ===== Tombol ===== */
+button {
+  padding: 15px 28px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--biru-terang), var(--biru));
+  box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3);
+  transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+  cursor: pointer;
+}
+button:active { transform: scale(0.97); }
+.kartu button { display: block; width: 100%; margin: 10px 0 0; }
+button.stop { background: linear-gradient(135deg, #ff9bb0, #f0627f); box-shadow: 0 8px 20px rgba(240, 98, 127, 0.3); }
+button.ghost { color: var(--biru); background: #ffffff; border: 1.5px solid var(--garis); box-shadow: none; font-weight: 600; }
+button:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+button.ghost.aktif { color: #ffffff; background: linear-gradient(135deg, var(--biru-terang), var(--biru)); border: 0; box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3); }
 
-  label { display: block; margin-top: 12px; font-size: 13px; color: var(--redup); }
-  label:first-of-type { margin-top: 0; }
-  select {
-    width: 100%;
-    margin-top: 6px;
-    padding: 13px 16px;
-    font-family: inherit;
-    font-size: 16px;
-    color: var(--teks);
-    background: #ffffff;
-    border: 1.5px solid var(--garis);
-    border-radius: 999px;
-  }
-  .catatan { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--redup); }
+.catatan strong { color: var(--teks); }
 
-  #teks {
-    min-height: 130px;
-    padding: 18px;
-    border-radius: 20px;
-    background: #f1f8ff;
-    border: 1px solid var(--garis);
-    font-size: 26px;
-    line-height: 1.4;
-    font-weight: 500;
-    overflow-wrap: anywhere;
-  }
-  #asli { min-height: 1.2em; margin-top: 10px; font-size: 14px; font-style: italic; color: var(--redup); overflow-wrap: anywhere; }
+.status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--redup); }
+.status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #b6c7d8; }
+body.tersambung .status::before { background: #38c98d; box-shadow: 0 0 8px #38c98d; }
+body.mendengar .status::before { background: var(--biru); animation: denyut 1.2s ease-in-out infinite; }
+@keyframes denyut { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: 0.5; } }
 
-  /* ===== Obrolan AI ===== */
-  .chat { margin-top: 14px; }
-  .obrolan {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-height: 150px;
-    max-height: 380px;
-    overflow-y: auto;
-    padding: 4px 2px 10px;
-  }
-  .kosong { margin: auto; padding: 18px 0; text-align: center; color: var(--redup); }
-  .kosong p { margin: 8px 0 0; font-size: 16px; }
-  .bintang { width: 44px; color: var(--biru); }
-  .gelembung {
-    max-width: 88%;
-    padding: 11px 15px;
-    font-size: 15px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .gelembung.saya {
-    align-self: flex-end;
-    color: #ffffff;
-    background: linear-gradient(135deg, var(--biru-terang), var(--biru));
-    border-radius: 18px 18px 4px 18px;
-  }
-  .gelembung.ai {
-    align-self: flex-start;
-    color: var(--teks);
-    background: #f1f8ff;
-    border: 1px solid var(--garis);
-    border-radius: 18px 18px 18px 4px;
-  }
-  .gelembung.ketik { display: flex; gap: 5px; padding: 14px 16px; }
-  .gelembung.ketik i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--biru-muda);
-    animation: loncat 1.2s ease-in-out infinite;
-  }
-  .gelembung.ketik i:nth-child(2) { animation-delay: 0.15s; }
-  .gelembung.ketik i:nth-child(3) { animation-delay: 0.3s; }
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 6px;
-    padding: 6px 6px 6px 18px;
-    background: #ffffff;
-    border: 1.5px solid var(--garis);
-    border-radius: 999px;
-    box-shadow: 0 6px 18px rgba(47, 139, 230, 0.1);
-  }
-  .bar input {
-    flex: 1;
-    min-width: 0;
-    padding: 10px 0;
-    font-family: inherit;
-    font-size: 16px;
-    color: var(--teks);
-    background: transparent;
-    border: 0;
-    outline: none;
-  }
-  .kartu .bar button {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin: 0;
-    padding: 0;
-  }
-  .bar button svg { width: 22px; height: 22px; }
-  .bar button.rekam { color: #ffffff; background: linear-gradient(135deg, #ff9bb0, #f0627f); border: 0; animation: denyut 1.2s ease-in-out infinite; }
+label { display: block; margin-top: 12px; font-size: 13px; color: var(--redup); }
+label:first-of-type { margin-top: 0; }
+select, .field-input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 13px 16px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--teks);
+  background: #ffffff;
+  border: 1.5px solid var(--garis);
+  border-radius: 999px;
+  outline: none;
+}
+.field-input:focus { border-color: var(--biru); }
+.catatan { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--redup); }
 
-  .kursor::after {
-    content: "";
-    display: inline-block;
-    width: 2px;
-    height: 1em;
-    margin-left: 2px;
-    vertical-align: text-bottom;
-    background: var(--biru);
-    animation: kedip 0.8s steps(1) infinite;
-  }
-  @keyframes kedip { 50% { opacity: 0; } }
+#teks {
+  min-height: 130px;
+  padding: 18px;
+  border-radius: 20px;
+  background: #f1f8ff;
+  border: 1px solid var(--garis);
+  font-size: 26px;
+  line-height: 1.4;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#asli { min-height: 1.2em; margin-top: 10px; font-size: 14px; font-style: italic; color: var(--redup); overflow-wrap: anywhere; }
 
-  /* ===== Kartu pendiri ===== */
-  a.founder {
- display: flex;
-    align-items: center;
-    gap: 14px;
-    max-width: 420px;
-    margin: 0 auto;
-    color: inherit;
-    text-decoration: none;
-    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
-  }
-  a.founder:hover { border-color: var(--biru-muda); box-shadow: 0 16px 36px rgba(47, 139, 230, 0.2); }
-  a.founder:active { background-color: #eaf4ff; }
-  .ikon-ig {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    color: #ffffff;
-    background: linear-gradient(135deg, var(--biru-terang), var(--biru));
-    box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3);
-  }
-  .ikon-ig svg { width: 26px; height: 26px; }
-  .founder-teks { flex: 1; min-width: 0; text-align: left; }
-  .founder-teks strong { display: block; font-size: 17px; color: var(--teks); }
-  .founder-teks span { display: block; margin-top: 2px; font-size: 13px; color: var(--redup); }
-  .panah { flex: none; width: 22px; height: 22px; color: var(--biru); }
+/* ===== Navigasi Peta (OpenStreetMap + OSRM) ===== */
+.nav-card { margin-top: 14px; }
+.nav-row { display: grid; gap: 10px; }
+.nav-cek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--teks);
+}
+.nav-cek input { width: 18px; height: 18px; accent-color: var(--biru); }
+.nav-tombol { display: grid; gap: 8px; margin-top: 6px; }
+#peta {
+  width: 100%;
+  height: 260px;
+  margin-top: 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--garis);
+  overflow: hidden;
+  background: #e9f4ff;
+  z-index: 1;
+}
+.hud-preview {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #0a1628;
+  color: #f4f9ff;
+  border: 1px solid rgba(93, 180, 255, 0.35);
+}
+.hud-ikon {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+  padding-right: 8px;
+}
+.hud-ikon svg { width: 52px; height: 52px; color: #ffffff; }
+.hud-jarak {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.hud-teks {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #cfe6ff;
+}
+.hud-meta {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--redup);
+}
+.nav-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 180px;
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+}
+.nav-list li {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #f1f8ff;
+  border: 1px solid var(--garis);
+  font-size: 13px;
+  color: var(--teks);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.nav-list li.aktif {
+  background: var(--biru-pucat);
+  border-color: var(--biru);
+  font-weight: 700;
+}
+.nav-list .jarak-step { color: var(--biru); white-space: nowrap; font-weight: 700; }
 
-  footer { position: relative; z-index: 1; padding: 48px 20px 40px; text-align: center; font-size: 13px; color: var(--redup); }
-  footer strong { color: var(--biru); }
-  footer a { color: inherit; text-decoration: none; }
-  footer a:hover strong { text-decoration: underline; }
+/* ===== Obrolan AI ===== */
+.chat { margin-top: 14px; }
+.obrolan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 150px;
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 4px 2px 10px;
+}
+.kosong { margin: auto; padding: 18px 0; text-align: center; color: var(--redup); }
+.kosong p { margin: 8px 0 0; font-size: 16px; }
+.bintang { width: 44px; color: var(--biru); }
+.gelembung {
+  max-width: 88%;
+  padding: 11px 15px;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gelembung.saya {
+  align-self: flex-end;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--biru-terang), var(--biru));
+  border-radius: 18px 18px 4px 18px;
+}
+.gelembung.ai {
+  align-self: flex-start;
+  color: var(--teks);
+  background: #f1f8ff;
+  border: 1px solid var(--garis);
+  border-radius: 18px 18px 18px 4px;
+}
+.gelembung.ketik { display: flex; gap: 5px; padding: 14px 16px; }
+.gelembung.ketik i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--biru-muda);
+  animation: loncat 1.2s ease-in-out infinite;
+}
+.gelembung.ketik i:nth-child(2) { animation-delay: 0.15s; }
+.gelembung.ketik i:nth-child(3) { animation-delay: 0.3s; }
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 6px 6px 18px;
+  background: #ffffff;
+  border: 1.5px solid var(--garis);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(47, 139, 230, 0.1);
+}
+.bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--teks);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.kartu .bar button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+}
+.bar button svg { width: 22px; height: 22px; }
+.bar button.rekam { color: #ffffff; background: linear-gradient(135deg, #ff9bb0, #f0627f); border: 0; animation: denyut 1.2s ease-in-out infinite; }
 
-  /* ===== Layar lebar (laptop) ===== */
-  @media (min-width: 900px) {
-    .isi { max-width: 980px; }
-    .logo-besar { width: 140px; }
-    .sub { font-size: 18px; }
-    h2.jdl { font-size: 34px; }
-    .langkah { grid-template-columns: repeat(3, 1fr); }
-    .langkah .kartu { display: block; text-align: center; }
-    .nomor { margin: 0 auto 12px; }
-    .baris { grid-template-columns: 1fr 1fr; }
-    #teks { font-size: 40px; min-height: 240px; }
-  }
+.kursor::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--biru);
+  animation: kedip 0.8s steps(1) infinite;
+}
+@keyframes kedip { 50% { opacity: 0; } }
 
-  @media (prefers-reduced-motion: reduce) {
-    .blob, .logo-besar, .cue svg, .splash-logo, .titik i { animation: none; }
-    .splash-logo * { animation: none; stroke-dashoffset: 0; }
-    .hero-anim, .cue, .splash-judul { animation: none; opacity: 1; }
-    .js .muncul { opacity: 1; transform: none; transition: none; }
-    html { scroll-behavior: auto; }
-  }
+/* ===== Kartu pendiri ===== */
+a.founder {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 420px;
+  margin: 0 auto;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+a.founder:hover { border-color: var(--biru-muda); box-shadow: 0 16px 36px rgba(47, 139, 230, 0.2); }
+a.founder:active { background-color: #eaf4ff; }
+.ikon-ig {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--biru-terang), var(--biru));
+  box-shadow: 0 8px 20px rgba(47, 139, 230, 0.3);
+}
+.ikon-ig svg { width: 26px; height: 26px; }
+.founder-teks { flex: 1; min-width: 0; text-align: left; }
+.founder-teks strong { display: block; font-size: 17px; color: var(--teks); }
+.founder-teks span { display: block; margin-top: 2px; font-size: 13px; color: var(--redup); }
+.panah { flex: none; width: 22px; height: 22px; color: var(--biru); }
+
+footer { position: relative; z-index: 1; padding: 48px 20px 40px; text-align: center; font-size: 13px; color: var(--redup); }
+footer strong { color: var(--biru); }
+footer a { color: inherit; text-decoration: none; }
+footer a:hover strong { text-decoration: underline; }
+
+/* ===== Layar lebar (laptop) ===== */
+@media (min-width: 900px) {
+  .isi { max-width: 980px; }
+  .logo-besar { width: 140px; }
+  .sub { font-size: 18px; }
+  h2.jdl { font-size: 34px; }
+  .langkah { grid-template-columns: repeat(3, 1fr); }
+  .langkah .kartu { display: block; text-align: center; }
+  .nomor { margin: 0 auto 12px; }
+  .baris { grid-template-columns: 1fr 1fr; }
+  .nav-row { grid-template-columns: 2fr 1fr; gap: 14px; }
+  .nav-tombol { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  #peta { height: 320px; }
+  #teks { font-size: 40px; min-height: 240px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob, .logo-besar, .cue svg, .splash-logo, .titik i { animation: none; }
+  .splash-logo * { animation: none; stroke-dashoffset: 0; }
+  .hero-anim, .cue, .splash-judul { animation: none; opacity: 1; }
+  .js .muncul { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
 </style>
 </head>
 <body>
@@ -440,7 +536,7 @@
         <path d="M58 12 L63 8"/>
       </svg>
       <h1 class="judul">Kacamata Caption</h1>
-      <p class="sub">Ucapan di sekitar Anda tampil langsung di kacamata, supaya percakapan terasa lebih mudah.</p>
+      <p class="sub">Ucapan di sekitar Anda, navigasi arah, dan Asisten Oky tampil langsung di kacamata.</p>
       <button id="btnMulai">Mulai</button>
     </div>
   </div>
@@ -451,7 +547,7 @@
 </section>
 
 <main class="isi">
- <section class="bagian">
+  <section class="bagian">
     <p class="label muncul">Cara kerja</p>
     <h2 class="jdl muncul">Tiga langkah sederhana</h2>
     <div class="langkah">
@@ -462,13 +558,13 @@
       </div>
       <div class="kartu muncul" style="--i:1">
         <div class="nomor">2</div>
-        <h3>Bicara</h3>
-        <p>HP mendengarkan dan mengubah suara menjadi teks.</p>
+        <h3>Bicara / Navigasi</h3>
+        <p>HP mendengarkan ucapan atau membaca rute GPS menuju tujuan.</p>
       </div>
       <div class="kartu muncul" style="--i:2">
         <div class="nomor">3</div>
         <h3>Baca</h3>
-        <p>Teks langsung tampil di layar kacamata.</p>
+        <p>Teks atau panah arah langsung tampil di layar kacamata.</p>
       </div>
     </div>
   </section>
@@ -529,7 +625,46 @@
       </div>
     </div>
 
-    <div class="kartu chat muncul" style="--i:2">
+    <!-- ===== KARTU NAVIGASI GOOGLE MAPS ===== -->
+    <div class="kartu nav-card muncul" style="--i:2">
+      <h3 class="jk">Navigasi Peta (Gratis · OpenStreetMap)</h3>
+      <div class="nav-row">
+        <label>Tujuan perjalanan
+          <input id="inputTujuan" class="field-input" type="text" placeholder="Contoh: Alun-alun Probolinggo">
+        </label>
+        <label>Moda transportasi
+          <select id="modaNav">
+            <option value="driving" selected>Motor / Mobil</option>
+            <option value="cycling">Sepeda</option>
+            <option value="foot">Jalan kaki</option>
+          </select>
+        </label>
+      </div>
+      <label class="nav-cek">
+        <input id="cekBipNav" type="checkbox" checked>
+        <span>Bunyikan bip di kacamata saat dekat belokan (&le; 40m)</span>
+      </label>
+      <div class="nav-tombol">
+        <button id="btnMulaiNav">Cari &amp; Mulai Rute</button>
+        <button id="btnStopNav" class="stop" disabled>Berhenti Navigasi</button>
+        <button id="btnTesNav" class="ghost">Tes Panah ke OLED</button>
+      </div>
+
+      <div class="hud-meta" id="navStatus">Gratis tanpa kartu bank &amp; tanpa API key (OpenStreetMap + OSRM).</div>
+
+      <div class="hud-preview" aria-label="Pratinjau tampilan OLED kacamata">
+        <div class="hud-ikon" id="hudIkon"></div>
+        <div>
+          <div class="hud-jarak" id="hudJarak">--</div>
+          <div class="hud-teks" id="hudTeks">Masukkan tujuan lalu tekan Cari &amp; Mulai Rute.</div>
+        </div>
+      </div>
+
+      <div id="peta"></div>
+      <ul class="nav-list" id="navList"></ul>
+    </div>
+
+    <div class="kartu chat muncul" style="--i:3">
       <h3 class="jk">Asisten Oky</h3>
       <div class="obrolan" id="obrolan">
         <div class="kosong" id="kosong">
@@ -539,7 +674,7 @@
       </div>
       <div class="bar">
         <input id="inputTanya" type="text" placeholder="Tanya Asisten Oky" autocomplete="off" enterkeyhint="send">
- <button id="btnMik" class="bulat ghost" aria-label="Bicara">
+        <button id="btnMik" class="bulat ghost" aria-label="Bicara">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
         </button>
         <button id="btnKirim" class="bulat" aria-label="Kirim">
@@ -549,7 +684,7 @@
       <p class="catatan">Obrolan ini hanya tampil di website. Untuk memanggil AI di layar kacamata, tekan “Mulai mendengarkan” lalu ucapkan <strong>“Asisten Oky”</strong> dan pertanyaan Anda. AI di kacamata tetap aktif sampai Anda mengucapkan <strong>“kerja bagus”</strong>.</p>
     </div>
 
-    <div class="kartu hasil muncul" style="--i:3">
+    <div class="kartu hasil muncul" style="--i:4">
       <h3 class="jk">Teks</h3>
       <div id="teks">Teks yang dikenali akan muncul di sini.</div>
       <div id="asli"></div>
@@ -557,7 +692,7 @@
   </section>
 
   <section class="bagian">
-    <p class="label muncul">Founder</p>
+    <p class="label muncul">Sang Founder</p>
     <a class="kartu founder muncul" style="--i:0" href="https://www.instagram.com/ochekck/" target="_blank" rel="noopener noreferrer" aria-label="Buka Instagram @ochekck">
       <div class="ikon-ig">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/></svg>
@@ -573,564 +708,978 @@
 
 <footer>Kacamata Caption · dibuat oleh <a href="https://www.instagram.com/ochekck/" target="_blank" rel="noopener noreferrer"><strong>Oky</strong></a></footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-  document.body.classList.add('js');
-  var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
-  var RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
-  var MAX_KIRIM    = 80;
-  var EMAIL_MYMEMORY = '';   // isi dengan email Anda agar kuota terjemahan harian naik
-  var URL_AI = 'https://asisten-kacamata.hosnanbajuri460.workers.dev';
+document.body.classList.add('js');
+var SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+var RX_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+var MAX_KIRIM = 80;
+var EMAIL_MYMEMORY = ''; // isi dengan email Anda agar kuota terjemahan harian naik
+var URL_WORKER = 'https://asisten-kacamata.hosnanbajuri460.workers.dev';
 
-  var btnSambung = document.getElementById('btnSambung');
-  var btnDengar  = document.getElementById('btnDengar');
-  var btnTes     = document.getElementById('btnTes');
-  var statusEl   = document.getElementById('status');
-  var teksEl     = document.getElementById('teks');
-  var asliEl     = document.getElementById('asli');
-  var selSuara   = document.getElementById('bahasaSuara');
-  var selTerjemah = document.getElementById('bahasaTerjemah');
+var btnSambung = document.getElementById('btnSambung');
+var btnDengar = document.getElementById('btnDengar');
+var btnTes = document.getElementById('btnTes');
+var statusEl = document.getElementById('status');
+var teksEl = document.getElementById('teks');
+var asliEl = document.getElementById('asli');
+var selSuara = document.getElementById('bahasaSuara');
+var selTerjemah = document.getElementById('bahasaTerjemah');
 
-  var device = null, rx = null;
-  var mendengar = false;
-  var rec = null;
-  var wakeLock = null;
-  var pendingText = null, sending = false;
-  var enc = new TextEncoder();
+var device = null, rx = null;
+var mendengar = false;
+var rec = null;
+var wakeLock = null;
+var antrianBle = [], sending = false;
+var enc = new TextEncoder();
 
-  function setStatus(s) { statusEl.textContent = s; }
+function setStatus(s) { statusEl.textContent = s; }
 
-  // ----- Animasi mengetik huruf demi huruf (di website) -----
-  var KETIK_MS = 22;   // jeda antar huruf. Makin kecil makin cepat
+// ----- Animasi mengetik huruf demi huruf (di website) -----
+var KETIK_MS = 22;
 
-  function ketikTeks(el, target, tiapLangkah) {
-    var st = el._ketik;
-    if (!st) {
-      st = { tampil: '', target: '', timer: null };
-      el._ketik = st;
+function ketikTeks(el, target, tiapLangkah) {
+  var st = el._ketik;
+  if (!st) {
+    st = { tampil: '', target: '', timer: null };
+    el._ketik = st;
+  }
+  var sama = 0;
+  var maks = Math.min(st.tampil.length, target.length);
+  while (sama < maks && st.tampil.charAt(sama) === target.charAt(sama)) { sama++; }
+  st.tampil = st.tampil.slice(0, sama);
+  st.target = target;
+  el.textContent = st.tampil;
+  if (st.timer) { return; }
+  if (st.tampil.length >= st.target.length) { return; }
+  el.classList.add('kursor');
+  st.timer = setInterval(function () {
+    var sisa = st.target.length - st.tampil.length;
+    if (sisa <= 0) {
+      clearInterval(st.timer);
+      st.timer = null;
+      el.classList.remove('kursor');
+      return;
     }
-    // pertahankan bagian awal yang sama supaya tidak mengetik ulang dari awal
-    var sama = 0;
-    var maks = Math.min(st.tampil.length, target.length);
-    while (sama < maks && st.tampil.charAt(sama) === target.charAt(sama)) { sama++; }
- st.tampil = st.tampil.slice(0, sama);
-    st.target = target;
+    var langkah = 1;
+    if (sisa > 140) { langkah = 5; }
+    else if (sisa > 70) { langkah = 3; }
+    else if (sisa > 35) { langkah = 2; }
+    st.tampil = st.target.slice(0, st.tampil.length + langkah);
     el.textContent = st.tampil;
-    if (st.timer) { return; }
-    if (st.tampil.length >= st.target.length) { return; }
-    el.classList.add('kursor');
-    st.timer = setInterval(function () {
-      var sisa = st.target.length - st.tampil.length;
-      if (sisa <= 0) {
-        clearInterval(st.timer);
-        st.timer = null;
-        el.classList.remove('kursor');
-        return;
+    if (tiapLangkah) { tiapLangkah(); }
+  }, KETIK_MS);
+}
+
+function bersihkan(s) {
+  return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '');
+}
+
+// Antrian BLE dengan pemisah '\n' agar paket panjang (caption maupun navigasi) tidak terpotong
+function kirimRaw(paket) {
+  if (!rx) return;
+  if (paket.charAt(0) === '~') {
+    // Buang caption lama yang belum sempat terkirim agar selalu menampilkan yang terbaru
+    antrianBle = antrianBle.filter(function (item) { return item.charAt(0) !== '~'; });
+  } else if (paket.charAt(0) === '@') {
+    // Buang update navigasi lama yang belum sempat terkirim
+    antrianBle = antrianBle.filter(function (item) { return item.charAt(0) !== '@'; });
+  }
+  antrianBle.push(paket + '\n');
+  pump();
+}
+
+function kirim(teks) {
+  if (!rx) return;
+  var t = bersihkan(teks).trim();
+  if (!t) return;
+  kirimRaw('~' + t.slice(-MAX_KIRIM));
+}
+
+function kirimNavKeOled(arah, jarak, instruksi, bip) {
+  var teksBersih = bersihkan(instruksi).replace(/\|/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 68);
+  var jarakBersih = bersihkan(jarak).replace(/\|/g, '').trim().slice(0, 10);
+  updateHudPreview(arah, jarakBersih || '--', teksBersih || 'Lurus');
+  if (!rx) return;
+  kirimRaw('@' + arah + '|' + jarakBersih + '|' + teksBersih + '|' + (bip ? '1' : '0'));
+}
+
+async function pump() {
+  if (sending) return;
+  sending = true;
+  try {
+    while (antrianBle.length > 0) {
+      var paket = antrianBle.shift();
+      var bytes = enc.encode(paket);
+      for (var i = 0; i < bytes.length; i += 20) {
+        await rx.writeValueWithoutResponse(bytes.slice(i, i + 20));
       }
-      var langkah = 1;
-      if (sisa > 140) { langkah = 5; }
-      else if (sisa > 70) { langkah = 3; }
-      else if (sisa > 35) { langkah = 2; }
-      st.tampil = st.target.slice(0, st.tampil.length + langkah);
-      el.textContent = st.tampil;
-      if (tiapLangkah) { tiapLangkah(); }
-    }, KETIK_MS);
-  }
-
-  function bersihkan(s) {
-    return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '');
-  }
-
-  function kirim(teks) {
-    if (!rx) return;
-    var t = bersihkan(teks).trim();
-    if (!t) return;
-    pendingText = t.slice(-MAX_KIRIM);
-    pump();
-  }
-
-  async function pump() {
-    if (sending) return;
-    sending = true;
-    try {
-      while (pendingText !== null) {
-        var t = pendingText;
-        pendingText = null;
-        var bytes = enc.encode('~' + t);
-        for (var i = 0; i < bytes.length; i += 20) {
-          await rx.writeValueWithoutResponse(bytes.slice(i, i + 20));
-        }
-      }
-    } catch (err) {
-      setStatus('Gagal mengirim: ' + err.message);
     }
-    sending = false;
+  } catch (err) {
+    setStatus('Gagal mengirim: ' + err.message);
   }
+  sending = false;
+}
 
-  // ----- Terjemahan (MyMemory, gratis tanpa kunci) -----
-  function kodeBahasa(l) {
-    return l.indexOf('zh') === 0 ? 'zh-CN' : l.split('-')[0];
+// ----- Terjemahan (MyMemory, gratis tanpa kunci) -----
+function kodeBahasa(l) {
+  return l.indexOf('zh') === 0 ? 'zh-CN' : l.split('-')[0];
+}
+
+function potong(s) {
+  while (enc.encode(s).length > 480) s = s.slice(1);
+  return s;
+}
+
+function dekode(s) {
+  var t = document.createElement('textarea');
+  t.innerHTML = s;
+  return t.value;
+}
+
+async function terjemah(teks, src, target) {
+  if (teks.trim().split(' ').length < 3) {
+    setStatus('Kalimat terlalu pendek, terjemahan kurang akurat');
+    kirim(teks);
+    return;
   }
-
-  function potong(s) {
-    while (enc.encode(s).length > 480) s = s.slice(1);
-    return s;
-  }
-
-  function dekode(s) {
-    var t = document.createElement('textarea');
-    t.innerHTML = s;
-    return t.value;
-  }
-
-  async function terjemah(teks, src, target) {
-    if (teks.trim().split(' ').length < 3) {
-      setStatus('Kalimat terlalu pendek, terjemahan kurang akurat');
+  setStatus('Menerjemahkan...');
+  try {
+    var url = 'https://api.mymemory.translated.net/get?q=' +
+      encodeURIComponent(potong(teks)) +
+      '&langpair=' + encodeURIComponent(src + '|' + target);
+    if (EMAIL_MYMEMORY) url += '&de=' + encodeURIComponent(EMAIL_MYMEMORY);
+    var r = await fetch(url);
+    var d = await r.json();
+    var hasil = d && d.responseData && d.responseData.translatedText;
+    var gagal = (d.responseStatus != 200);
+    if (!hasil) { gagal = true; }
+    else if (/MYMEMORY WARNING/i.test(hasil)) { gagal = true; }
+    else if (Number(d.responseData.match) < 0.6) { gagal = true; }
+    if (gagal) {
+      setStatus('Terjemahan kurang yakin atau kuota habis, teks asli ditampilkan');
       kirim(teks);
       return;
     }
-    setStatus('Menerjemahkan...');
-    try {
-      var url = 'https://api.mymemory.translated.net/get?q=' +
-        encodeURIComponent(potong(teks)) +
-        '&langpair=' + encodeURIComponent(src + '|' + target);
-      if (EMAIL_MYMEMORY) url += '&de=' + encodeURIComponent(EMAIL_MYMEMORY);
-      var r = await fetch(url);
-      var d = await r.json();
-      var hasil = d && d.responseData && d.responseData.translatedText;
-      var gagal = (d.responseStatus != 200);
-      if (!hasil) { gagal = true; }
-      else if (/MYMEMORY WARNING/i.test(hasil)) { gagal = true; }
-      else if (Number(d.responseData.match) < 0.6) { gagal = true; }
-      if (gagal) {
-        setStatus('Terjemahan kurang yakin atau kuota habis, teks asli ditampilkan');
-        kirim(teks);
-        return;
-      }
-      hasil = dekode(hasil);
-      ketikTeks(teksEl, hasil);
-      kirim(hasil);
-      setStatus('Mendengarkan...');
-    } catch (err) {
-      setStatus('Gagal menerjemahkan: ' + err.message);
-      kirim(teks);
-    }
+    hasil = dekode(hasil);
+    ketikTeks(teksEl, hasil);
+    kirim(hasil);
+    setStatus('Mendengarkan...');
+  } catch (err) {
+    setStatus('Gagal menerjemahkan: ' + err.message);
+    kirim(teks);
   }
+}
 
-  // ----- Bluetooth -----
-  btnSambung.onclick = async function () {
-    if (!navigator.bluetooth) {
-      setStatus('Browser tidak mendukung Web Bluetooth. Gunakan Chrome di Android.');
+// ----- Bluetooth -----
+btnSambung.onclick = async function () {
+  if (!navigator.bluetooth) {
+    setStatus('Browser tidak mendukung Web Bluetooth. Gunakan Chrome di Android.');
+    return;
+  }
+  try {
+    setStatus('Mencari kacamata...');
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [SERVICE_UUID] }, { namePrefix: 'Kacamata' }],
+      optionalServices: [SERVICE_UUID]
+    });
+    device.addEventListener('gattserverdisconnected', function () {
+      rx = null;
+      btnDengar.disabled = true;
+      btnTes.disabled = true;
+      setStatus('Koneksi terputus. Sambungkan lagi.');
+      btnSambung.textContent = '1. Sambungkan ke kacamata';
+      document.body.classList.remove('tersambung');
+    });
+    var server = await device.gatt.connect();
+    var service = await server.getPrimaryService(SERVICE_UUID);
+    rx = await service.getCharacteristic(RX_UUID);
+    btnDengar.disabled = false;
+    btnTes.disabled = false;
+    btnSambung.textContent = 'Tersambung: ' + (device.name ? device.name : 'kacamata');
+    document.body.classList.add('tersambung');
+    setStatus('Tersambung. Tekan “Mulai mendengarkan” atau mulai navigasi.');
+  } catch (err) {
+    setStatus('Gagal menyambung: ' + err.message);
+  }
+};
+
+btnTes.onclick = function () { kirim('Halo, tes kacamata caption'); };
+
+// ----- Navigasi Gratis (OpenStreetMap + Nominatim + OSRM) + Peta Leaflet -----
+var inputTujuan = document.getElementById('inputTujuan');
+var modaNav = document.getElementById('modaNav');
+var cekBipNav = document.getElementById('cekBipNav');
+var btnMulaiNav = document.getElementById('btnMulaiNav');
+var btnStopNav = document.getElementById('btnStopNav');
+var btnTesNav = document.getElementById('btnTesNav');
+var navStatusEl = document.getElementById('navStatus');
+var hudIkonEl = document.getElementById('hudIkon');
+var hudJarakEl = document.getElementById('hudJarak');
+var hudTeksEl = document.getElementById('hudTeks');
+var navListEl = document.getElementById('navList');
+
+var navAktif = false;
+var navSteps = [];
+var navStepIdx = 0;
+var watchId = null;
+var lastBipIdx = -1;
+var lastNavKirimMs = 0;
+var tesPanahIdx = 0;
+
+// Inisialisasi peta Leaflet (100% gratis, tanpa API key)
+var peta = null;
+var petaEl = document.getElementById('peta');
+if (typeof L !== 'undefined' && petaEl) {
+  peta = L.map('peta').setView([-7.7543, 113.2159], 13);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri'
+  }).addTo(peta);
+  setTimeout(function () { if (peta) peta.invalidateSize(); }, 800);
+  setTimeout(function () { if (peta) peta.invalidateSize(); }, 3200);
+  window.addEventListener('resize', function () { if (peta) peta.invalidateSize(); });
+} else if (petaEl) {
+  petaEl.innerHTML = '<div style="display:grid;place-items:center;height:100%;padding:16px;text-align:center;font-size:13px;color:#5b7a96;">Peta akan tampil otomatis saat dibuka lewat GitHub Pages (HTTPS) dengan internet aktif.</div>';
+}
+
+var markerSaya = null;
+var markerTujuan = null;
+var garisRute = null;
+
+function ikonSvgArah(kode) {
+  switch (kode) {
+    case 'L': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-8a2 2 0 0 0-2-2H5"/><path d="M9 14l-4-4 4-4"/></svg>';
+    case 'R': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20v-8a2 2 0 0 1 2-2h9"/><path d="M15 14l4-4-4-4"/></svg>';
+    case 'SL': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-5L7 6"/><path d="M7 13V6h7"/></svg>';
+    case 'SR': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20v-5l9-9"/><path d="M17 13V6h-7"/></svg>';
+    case 'TL': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20V7L6 16"/><path d="M6 9v7h7"/></svg>';
+    case 'TR': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V7l11 9"/><path d="M18 9v7h-7"/></svg>';
+    case 'U': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20V9a5 5 0 0 0-10 0v9"/><path d="M3 14l4 4 4-4"/></svg>';
+    case 'RB': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="5"/><path d="M12 18v3M12 8V3M9 6l3-3 3 3"/></svg>';
+    case 'F': return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>';
+    default: return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4"/><path d="M6 10l6-6 6 6"/></svg>';
+  }
+}
+
+function mapManeuverKeKode(m) {
+  var u = String(m || '').toUpperCase();
+  if (u.indexOf('UTURN') >= 0) return 'U';
+  if (u.indexOf('ROUNDABOUT') >= 0) return 'RB';
+  if (u.indexOf('SHARP_LEFT') >= 0) return 'TL';
+  if (u.indexOf('SHARP_RIGHT') >= 0) return 'TR';
+  if (u.indexOf('SLIGHT_LEFT') >= 0 || u === 'FORK_LEFT' || u === 'RAMP_LEFT') return 'SL';
+  if (u.indexOf('SLIGHT_RIGHT') >= 0 || u === 'FORK_RIGHT' || u === 'RAMP_RIGHT') return 'SR';
+  if (u === 'TURN_LEFT') return 'L';
+  if (u === 'TURN_RIGHT') return 'R';
+  return 'S';
+}
+
+function updateHudPreview(arah, jarak, teks) {
+  hudIkonEl.innerHTML = ikonSvgArah(arah);
+  hudJarakEl.textContent = jarak;
+  hudTeksEl.textContent = teks;
+}
+
+updateHudPreview('S', '--', 'Masukkan tujuan lalu tekan Cari & Mulai Rute.');
+
+function formatJarak(meter) {
+  var m = Math.max(0, Math.round(meter));
+  if (m >= 1000) return (m / 1000).toFixed(1) + 'km';
+  return m + 'm';
+}
+
+function formatDurasi(detik) {
+  var menit = Math.max(1, Math.round(detik / 60));
+  if (menit >= 60) {
+    var jam = Math.floor(menit / 60);
+    var sisa = menit % 60;
+    return jam + 'j ' + sisa + 'm';
+  }
+  return menit + ' mnt';
+}
+
+function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+  var R = 6371000;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// Decode Google Encoded Polyline
+function decodePolyline(encoded) {
+  var coords = [];
+  var index = 0, len = encoded.length;
+  var lat = 0, lng = 0;
+  while (index < len) {
+    var b, shift = 0, result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    var dlat = ((result & 1) ? ~(result >> 1) : (result >> 1));
+    lat += dlat;
+
+    shift = 0; result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    var dlng = ((result & 1) ? ~(result >> 1) : (result >> 1));
+    lng += dlng;
+
+    coords.push([lat / 1e5, lng / 1e5]);
+  }
+  return coords;
+}
+
+function renderDaftarLangkah() {
+  navListEl.innerHTML = '';
+  for (var i = 0; i < navSteps.length; i++) {
+    var st = navSteps[i];
+    var li = document.createElement('li');
+    if (i === navStepIdx) li.className = 'aktif';
+    var spTeks = document.createElement('span');
+    spTeks.textContent = (i + 1) + '. ' + st.instruction;
+    var spJarak = document.createElement('span');
+    spJarak.className = 'jarak-step';
+    spJarak.textContent = formatJarak(st.distanceMeters);
+    li.appendChild(spTeks);
+    li.appendChild(spJarak);
+    navListEl.appendChild(li);
+  }
+}
+
+function ambilGpsSekarang() {
+  return new Promise(function (resolve, reject) {
+    if (!navigator.geolocation) {
+      reject(new Error('Browser tidak mendukung GPS.'));
       return;
     }
-    try {
-      setStatus('Mencari kacamata...');
-      device = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [SERVICE_UUID] }, { namePrefix: 'Kacamata' }],
-        optionalServices: [SERVICE_UUID]
-      });
-      device.addEventListener('gattserverdisconnected', function () {
-        rx = null;
-        btnDengar.disabled = true;
-        btnTes.disabled = true;
-        setStatus('Koneksi terputus. Sambungkan lagi.');
-        btnSambung.textContent = '1. Sambungkan ke kacamata';
-document.body.classList.remove('tersambung');
-      });
-      var server = await device.gatt.connect();
-      var service = await server.getPrimaryService(SERVICE_UUID);
-      rx = await service.getCharacteristic(RX_UUID);
-      btnDengar.disabled = false;
-      btnTes.disabled = false;
-      btnSambung.textContent = 'Tersambung: ' + (device.name ? device.name : 'kacamata');
-      document.body.classList.add('tersambung');
-      setStatus('Tersambung. Tekan “Mulai mendengarkan”.');
-    } catch (err) {
-      setStatus('Gagal menyambung: ' + err.message);
-    }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) { resolve(pos.coords); },
+      function (err) { reject(new Error('GPS gagal: ' + err.message)); },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 }
+    );
+  });
+}
+
+function perbaruiPosisiNav(lat, lng) {
+  if (markerSaya) {
+    markerSaya.setLatLng([lat, lng]);
+  } else if (peta) {
+    markerSaya = L.circleMarker([lat, lng], {
+      radius: 8,
+      color: '#ffffff',
+      weight: 3,
+      fillColor: '#2f8be6',
+      fillOpacity: 1
+    }).addTo(peta);
+  }
+  if (!navAktif || navSteps.length === 0) return;
+
+  var step = navSteps[navStepIdx];
+  var jarakKeAkhir = step && step.end
+    ? hitungJarakMeter(lat, lng, step.end.lat, step.end.lng)
+    : (step ? step.distanceMeters : 0);
+
+  // Jika sudah sangat dekat dengan titik akhir langkah saat ini, pindah ke langkah berikutnya
+  if (jarakKeAkhir <= 22 && navStepIdx < navSteps.length - 1) {
+    navStepIdx++;
+    step = navSteps[navStepIdx];
+    jarakKeAkhir = step && step.end
+      ? hitungJarakMeter(lat, lng, step.end.lat, step.end.lng)
+      : step.distanceMeters;
+    renderDaftarLangkah();
+  }
+
+  // Cek sudah sampai tujuan
+  if (navStepIdx === navSteps.length - 1 && jarakKeAkhir <= 25) {
+    kirimNavKeOled('F', '0m', 'Anda sampai tujuan!', cekBipNav.checked);
+    navStatusEl.textContent = 'Anda telah tiba di tujuan.';
+    hentikanNavigasi(false);
+    return;
+  }
+
+  var sekarang = Date.now();
+  if (sekarang - lastNavKirimMs < 2000) return;
+  lastNavKirimMs = sekarang;
+
+  var kode = mapManeuverKeKode(step.maneuver);
+  var perluBip = false;
+  if (cekBipNav.checked && jarakKeAkhir <= 40 && lastBipIdx !== navStepIdx) {
+    perluBip = true;
+    lastBipIdx = navStepIdx;
+  }
+  kirimNavKeOled(kode, formatJarak(jarakKeAkhir), step.instruction, perluBip);
+}
+
+function hentikanNavigasi(kirimOffKeOled) {
+  navAktif = false;
+  btnStopNav.disabled = true;
+  if (watchId !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+  if (kirimOffKeOled && rx) {
+    kirimRaw('@OFF');
+  }
+}
+
+async function cariKoordinatTujuan(query) {
+  var base = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=id&q=' +
+    encodeURIComponent(query);
+  var r = await fetch(base + '&countrycodes=id');
+  var arr = await r.json();
+  if (!Array.isArray(arr) || arr.length === 0) {
+    r = await fetch(base);
+    arr = await r.json();
+  }
+  if (!Array.isArray(arr) || arr.length === 0) {
+    throw new Error('Lokasi tujuan tidak ditemukan. Coba tambah nama desa/kota.');
+  }
+  return {
+    lat: parseFloat(arr[0].lat),
+    lng: parseFloat(arr[0].lon),
+    nama: arr[0].display_name || query
   };
+}
 
-  btnTes.onclick = function () { kirim('Halo, tes kacamata caption'); };
+function osrmStepKeNav(step, idx, total) {
+  var mv = step.maneuver || {};
+  var tipe = String(mv.type || '').toLowerCase();
+  var mod = String(mv.modifier || '').toLowerCase();
+  var jalan = String(step.name || '').trim();
+  var kode = 'S';
+  var aksi = 'Lurus';
 
-  // ----- Pengenalan suara -----
-  var SR = window.SpeechRecognition;
-  if (!SR) { SR = window.webkitSpeechRecognition; }
-  if (!SR) {
-    btnDengar.disabled = true;
-    setStatus('Browser tidak mendukung pengenalan suara. Gunakan Chrome.');
+  if (tipe === 'arrive') {
+    kode = 'F';
+    aksi = 'Anda sampai tujuan!';
+  } else if (tipe === 'roundabout' || tipe === 'rotary' || tipe === 'roundabout turn') {
+    kode = 'RB';
+    aksi = mv.exit ? ('Bundaran, keluar ' + mv.exit) : 'Masuk bundaran';
+  } else if (tipe === 'depart') {
+    kode = 'S';
+    aksi = 'Mulai jalan';
   } else {
-    rec = new SR();
-    rec.lang = selSuara.value;
-    rec.continuous = true;
-    rec.interimResults = true;
-
-    rec.onresult = function (e) {
-      var hasil = e.results[e.results.length - 1];
-      var teks = hasil[0].transcript.trim();
-      if (sesiAI) {
-        if (hasil.isFinal) { prosesAI(teks); }
-        return;
-      }
-      if (hasil.isFinal) {
-        if (adaKataPanggil(teks)) { prosesAI(teks); return; }
-      }
-      var src = kodeBahasa(selSuara.value);
-      var target = selTerjemah.value;
-
-      var tanpaTerjemah = (target === src);
-      if (!target) { tanpaTerjemah = true; }
-      if (tanpaTerjemah) {
-        ketikTeks(teksEl, teks);
-        asliEl.textContent = '';
-        kirim(teks);
-        return;
-      }
-
-      asliEl.textContent = teks;
-      if (hasil.isFinal) {
-        terjemah(teks, src, target);
-      } else {
-        kirim('...');
-      }
-    };
-    rec.onerror = function (e) {
-      if (e.error !== 'no-speech' && e.error !== 'aborted') {
-        setStatus('Kesalahan suara: ' + e.error);
-      }
-    };
-    rec.onend = function () {
-      if (mendengar) {
-        if (!jedaUtama) {
-          try { rec.start(); } catch (err) {}
-        }
-      }
-    };
+    if (mod === 'left') { kode = 'L'; aksi = 'Belok kiri'; }
+    else if (mod === 'right') { kode = 'R'; aksi = 'Belok kanan'; }
+    else if (mod === 'slight left') { kode = 'SL'; aksi = 'Agak kiri'; }
+    else if (mod === 'slight right') { kode = 'SR'; aksi = 'Agak kanan'; }
+    else if (mod === 'sharp left') { kode = 'TL'; aksi = 'Tajam kiri'; }
+    else if (mod === 'sharp right') { kode = 'TR'; aksi = 'Tajam kanan'; }
+    else if (mod === 'uturn') { kode = 'U'; aksi = 'Putar balik'; }
+    else { kode = 'S'; aksi = 'Lurus'; }
   }
 
-  selSuara.onchange = function () {
-    if (rec) {
-      rec.lang = selSuara.value;
-      if (mendengar) { try { rec.stop(); } catch (err) {} }
+  var teks = aksi;
+  if (tipe !== 'arrive' && jalan) {
+    teks += (kode === 'S' ? ' di ' : ' ke ') + jalan;
+  }
+
+  var loc = Array.isArray(mv.location) ? { lat: mv.location[1], lng: mv.location[0] } : null;
+  return {
+    kode: kode,
+    maneuver: kode,
+    instruction: teks,
+    distanceMeters: Number(step.distance || 0),
+    start: loc,
+    end: loc
+  };
+}
+
+// Override mapManeuverKeKode agar kompatibel jika menerima kode pendek langsung dari OSRM
+var _origMapManeuver = mapManeuverKeKode;
+mapManeuverKeKode = function (m) {
+  var valid = { S: 1, L: 1, R: 1, SL: 1, SR: 1, TL: 1, TR: 1, U: 1, RB: 1, F: 1 };
+  if (valid[m]) return m;
+  return _origMapManeuver(m);
+};
+
+btnMulaiNav.onclick = async function () {
+  var tujuan = inputTujuan.value.trim();
+  if (!tujuan) {
+    navStatusEl.textContent = 'Isi dulu nama tempat atau alamat tujuan.';
+    return;
+  }
+  navStatusEl.textContent = 'Mengambil lokasi GPS Anda...';
+  btnMulaiNav.disabled = true;
+
+  try {
+    var coords = await ambilGpsSekarang();
+    navStatusEl.textContent = 'Mencari koordinat tujuan...';
+    var dest = await cariKoordinatTujuan(tujuan);
+
+    navStatusEl.textContent = 'Menghitung rute perjalanan...';
+    var profile = modaNav.value || 'driving';
+    var osrmUrl = 'https://router.project-osrm.org/route/v1/' + profile + '/' +
+      coords.longitude + ',' + coords.latitude + ';' +
+      dest.lng + ',' + dest.lat +
+      '?overview=full&geometries=geojson&steps=true';
+
+    var r = await fetch(osrmUrl);
+    var d = await r.json();
+    if (!r.ok || !d || d.code !== 'Ok' || !d.routes || !d.routes[0]) {
+      throw new Error('Rute tidak ditemukan. Coba ubah moda atau tulis tujuan lebih jelas.');
+    }
+
+    var route = d.routes[0];
+    var leg = route.legs && route.legs[0];
+    var rawSteps = leg && Array.isArray(leg.steps) ? leg.steps : [];
+
+    navSteps = rawSteps.map(function (st, i) {
+      return osrmStepKeNav(st, i, rawSteps.length);
+    });
+    // Set titik akhir tiap langkah ke lokasi maneuver langkah berikutnya agar jarak belok akurat
+    for (var i = 0; i < navSteps.length - 1; i++) {
+      if (navSteps[i + 1].start) {
+        navSteps[i].end = navSteps[i + 1].start;
+      }
+    }
+
+    navStepIdx = 0;
+    lastBipIdx = -1;
+    lastNavKirimMs = 0;
+
+    if (peta && garisRute) peta.removeLayer(garisRute);
+    if (peta && markerTujuan) peta.removeLayer(markerTujuan);
+
+    if (peta && route.geometry && Array.isArray(route.geometry.coordinates)) {
+      var polyCoords = route.geometry.coordinates.map(function (c) {
+        return [c[1], c[0]];
+      });
+      garisRute = L.polyline(polyCoords, { color: '#2f8be6', weight: 6, opacity: 0.9 }).addTo(peta);
+      peta.fitBounds(garisRute.getBounds(), { padding: [24, 24] });
+    }
+    if (peta) { markerTujuan = L.marker([dest.lat, dest.lng]).addTo(peta).bindPopup(dest.nama); peta.invalidateSize(); }
+
+    navAktif = true;
+    btnStopNav.disabled = false;
+    jagaLayar();
+
+    navStatusEl.textContent = 'Rute aktif: ' + formatJarak(route.distance) + ' · estimasi ' + formatDurasi(route.duration);
+    renderDaftarLangkah();
+
+    if (navSteps.length > 0) {
+      var first = navSteps[0];
+      kirimNavKeOled(first.kode, formatJarak(first.distanceMeters), first.instruction, false);
+    }
+    perbaruiPosisiNav(coords.latitude, coords.longitude);
+
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = navigator.geolocation.watchPosition(
+      function (pos) {
+        perbaruiPosisiNav(pos.coords.latitude, pos.coords.longitude);
+      },
+      function (err) {
+        navStatusEl.textContent = 'Peringatan GPS: ' + err.message;
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+    );
+  } catch (err) {
+    navStatusEl.textContent = 'Gagal: ' + err.message;
+  } finally {
+    btnMulaiNav.disabled = false;
+  }
+};
+
+btnStopNav.onclick = function () {
+  hentikanNavigasi(true);
+  navStatusEl.textContent = 'Navigasi dihentikan.';
+  updateHudPreview('S', '--', 'Navigasi berhenti.');
+};
+
+btnTesNav.onclick = function () {
+  var contoh = [
+    ['S', '200m', 'Lurus di Jl. Panglima Sudirman'],
+    ['L', '80m', 'Belok kiri ke Jl. Raya Kotaanyar'],
+    ['R', '120m', 'Belok kanan arah Alun-alun'],
+    ['RB', '50m', 'Masuk bundaran ambil keluar 2'],
+    ['U', '30m', 'Putar balik di depan SPBU'],
+    ['F', '0m', 'Anda sampai tujuan!']
+  ];
+  var c = contoh[tesPanahIdx % contoh.length];
+  tesPanahIdx++;
+  kirimNavKeOled(c[0], c[1], c[2], true);
+  navStatusEl.textContent = rx ? 'Contoh panah dikirim ke kacamata.' : 'Pratinjau panah (belum tersambung ke BLE).';
+};
+
+// ----- Pengenalan suara -----
+var SR = window.SpeechRecognition;
+if (!SR) { SR = window.webkitSpeechRecognition; }
+if (!SR) {
+  btnDengar.disabled = true;
+  setStatus('Browser tidak mendukung pengenalan suara. Gunakan Chrome.');
+} else {
+  rec = new SR();
+  rec.lang = selSuara.value;
+  rec.continuous = true;
+  rec.interimResults = true;
+
+  rec.onresult = function (e) {
+    var hasil = e.results[e.results.length - 1];
+    var teks = hasil[0].transcript.trim();
+    if (sesiAI) {
+      if (hasil.isFinal) { prosesAI(teks); }
+      return;
+    }
+    if (hasil.isFinal) {
+      if (adaKataPanggil(teks)) { prosesAI(teks); return; }
+    }
+    var src = kodeBahasa(selSuara.value);
+    var target = selTerjemah.value;
+
+    var tanpaTerjemah = (target === src);
+    if (!target) { tanpaTerjemah = true; }
+    if (tanpaTerjemah) {
+      ketikTeks(teksEl, teks);
+      asliEl.textContent = '';
+      if (!navAktif) kirim(teks);
+      return;
+    }
+
+    asliEl.textContent = teks;
+    if (hasil.isFinal) {
+      terjemah(teks, src, target);
+    } else if (!navAktif) {
+      kirim('...');
     }
   };
-
-  async function jagaLayar() {
-    try {
-      if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
-    } catch (err) {}
-  }
-
-  btnDengar.onclick = function () {
-    if (!rec) return;
-    if (!mendengar) {
-      mendengar = true;
-      rec.lang = selSuara.value;
+  rec.onerror = function (e) {
+    if (e.error !== 'no-speech' && e.error !== 'aborted') {
+      setStatus('Kesalahan suara: ' + e.error);
+    }
+  };
+  rec.onend = function () {
+    if (mendengar && !jedaUtama) {
       try { rec.start(); } catch (err) {}
-      jagaLayar();
-      btnDengar.textContent = 'Berhenti mendengarkan';
-      btnDengar.classList.add('stop');
-      document.body.classList.add('mendengar');
-      setStatus('Mendengarkan. Ucapkan “Asisten Oky” untuk memanggil AI di kacamata.');
-    } else {
-      mendengar = false;
-      rec.stop();
-      if (wakeLock) { try { wakeLock.release(); } catch (err) {} wakeLock = null; }
-      btnDengar.textContent = '2. Mulai mendengarkan';
-      btnDengar.classList.remove('stop');
-      document.body.classList.remove('mendengar');
-      setStatus('Berhenti');
     }
   };
+}
 
-  // ----- Asisten AI -----
-  var sesiAI = false;
-  var riwayatAI = [];
-  var idTampil = 0;
-  var KOLOM = 10;   // sesuai TEXT_SIZE 2 di kacamata (10 huruf per baris)
-  var BARIS = 4;    // 4 baris per halaman
-  var POLA_PANGGIL = /^(halo |hai )?asisten (oky|oki|okey|okie|okki|oke|okay)( |$)/;
-  var KATA_AKHIR = 'kerja bagus';
-  var SALAM_AKHIR = 'Senang bisa membantu, aku asisten Oky.';
-
-  function tidur(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-
-  function bersihAI(s) {
-    return s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+selSuara.onchange = function () {
+  if (rec) {
+    rec.lang = selSuara.value;
+    if (mendengar) { try { rec.stop(); } catch (err) {} }
   }
+};
 
-  function bungkus(teks) {
-    var kata = teks.split(' ');
-var baris = [];
-    var cur = '';
-    for (var i = 0; i < kata.length; i++) {
-      var w = kata[i];
-      if (!w) { continue; }
-      while (w.length > KOLOM) {
-        if (cur) { baris.push(cur); cur = ''; }
-        baris.push(w.slice(0, KOLOM));
-        w = w.slice(KOLOM);
-      }
-      if (!cur) { cur = w; }
-      else if (cur.length + 1 + w.length <= KOLOM) { cur += ' ' + w; }
-      else { baris.push(cur); cur = w; }
-    }
-    if (cur) { baris.push(cur); }
-    return baris;
-  }
+async function jagaLayar() {
+  try {
+    if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+  } catch (err) {}
+}
 
-  function halamanDari(teks) {
-    var baris = bungkus(bersihkan(teks).trim());
-    var hlm = [];
-    for (var i = 0; i < baris.length; i += BARIS) {
-      hlm.push(baris.slice(i, i + BARIS).join(' '));
-    }
-    return hlm;
-  }
-
-  var MS_PER_HURUF_OLED = 40;   // perkiraan waktu mengetik tiap huruf di kacamata
-  var JEDA_SLIDE = 1300;        // jeda setelah teks selesai diketik, sebelum ganti slide
-
-  async function tampilkanJawaban(teks) {
-    idTampil++;
-    var saya = idTampil;
-    var hlm = halamanDari(teks);
-    for (var i = 0; i < hlm.length; i++) {
-      if (saya !== idTampil) { return; }
-      kirim(hlm[i]);
-      await tidur(400 + hlm[i].length * MS_PER_HURUF_OLED + JEDA_SLIDE);
-    }
-  }
-
-  function akhiriSesi() {
-    sesiAI = false;
-    riwayatAI = [];
-    asliEl.textContent = '';
-    ketikTeks(teksEl, SALAM_AKHIR);
-    tampilkanJawaban(SALAM_AKHIR);
+btnDengar.onclick = function () {
+  if (!rec) return;
+  if (!mendengar) {
+    mendengar = true;
+    rec.lang = selSuara.value;
+    try { rec.start(); } catch (err) {}
+    jagaLayar();
+    btnDengar.textContent = 'Berhenti mendengarkan';
+    btnDengar.classList.add('stop');
+    document.body.classList.add('mendengar');
     setStatus('Mendengarkan. Ucapkan “Asisten Oky” untuk memanggil AI di kacamata.');
+  } else {
+    mendengar = false;
+    rec.stop();
+    if (wakeLock) { try { wakeLock.release(); } catch (err) {} wakeLock = null; }
+    btnDengar.textContent = '2. Mulai mendengarkan';
+    btnDengar.classList.remove('stop');
+    document.body.classList.remove('mendengar');
+    setStatus('Berhenti');
   }
+};
 
-  async function tanyaAI(pertanyaan) {
-    if (URL_AI.indexOf('https://') !== 0) {
-      setStatus('Isi dulu alamat Worker di kode (URL_AI)');
-      kirim('AI belum diatur');
-      return;
+// ----- Asisten AI -----
+var sesiAI = false;
+var riwayatAI = [];
+var idTampil = 0;
+var KOLOM = 10;
+var BARIS = 4;
+var POLA_PANGGIL = /^(halo |hai )?asisten (oky|oki|okey|okie|okki|oke|okay)( |$)/;
+var KATA_AKHIR = 'kerja bagus';
+var SALAM_AKHIR = 'Senang bisa membantu, aku asisten Oky.';
+
+function tidur(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+
+function bersihAI(s) {
+  return s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function bungkus(teks) {
+  var kata = teks.split(' ');
+  var baris = [];
+  var cur = '';
+  for (var i = 0; i < kata.length; i++) {
+    var w = kata[i];
+    if (!w) { continue; }
+    while (w.length > KOLOM) {
+      if (cur) { baris.push(cur); cur = ''; }
+      baris.push(w.slice(0, KOLOM));
+      w = w.slice(KOLOM);
     }
-    setStatus('AI sedang berpikir...');
-    idTampil++;
-    kirim('...');
-    try {
-      var r = await fetch(URL_AI, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pertanyaan: pertanyaan, riwayat: riwayatAI.slice(-6), mode: 'kacamata' })
-      });
-      var d = await r.json();
-      if (!sesiAI) { return; }
-      if (!d.jawaban) {
-        setStatus('AI gagal: ' + (d.error ? d.error : 'tidak ada jawaban'));
-        kirim('AI gagal');
-        return;
-      }
-      riwayatAI.push({ role: 'user', text: pertanyaan });
-      riwayatAI.push({ role: 'model', text: d.jawaban });
-      ketikTeks(teksEl, d.jawaban);
-      setStatus('AI kacamata aktif');
-      tampilkanJawaban(d.jawaban);
-    } catch (err) {
-      setStatus('AI gagal: ' + err.message);
+    if (!cur) { cur = w; }
+    else if (cur.length + 1 + w.length <= KOLOM) { cur += ' ' + w; }
+    else { baris.push(cur); cur = w; }
+  }
+  if (cur) { baris.push(cur); }
+  return baris;
+}
+
+function halamanDari(teks) {
+  var baris = bungkus(bersihkan(teks).trim());
+  var hlm = [];
+  for (var i = 0; i < baris.length; i += BARIS) {
+    hlm.push(baris.slice(i, i + BARIS).join(' '));
+  }
+  return hlm;
+}
+
+var MS_PER_HURUF_OLED = 40;
+var JEDA_SLIDE = 1300;
+
+async function tampilkanJawaban(teks) {
+  idTampil++;
+  var saya = idTampil;
+  var hlm = halamanDari(teks);
+  for (var i = 0; i < hlm.length; i++) {
+    if (saya !== idTampil) { return; }
+    kirim(hlm[i]);
+    await tidur(400 + hlm[i].length * MS_PER_HURUF_OLED + JEDA_SLIDE);
+  }
+}
+
+function akhiriSesi() {
+  sesiAI = false;
+  riwayatAI = [];
+  asliEl.textContent = '';
+  ketikTeks(teksEl, SALAM_AKHIR);
+  tampilkanJawaban(SALAM_AKHIR);
+  setStatus('Mendengarkan. Ucapkan “Asisten Oky” untuk memanggil AI di kacamata.');
+}
+
+async function tanyaAI(pertanyaan) {
+  setStatus('AI sedang berpikir...');
+  idTampil++;
+  kirim('...');
+  try {
+    var r = await fetch(URL_WORKER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pertanyaan: pertanyaan, riwayat: riwayatAI.slice(-6), mode: 'kacamata' })
+    });
+    var d = await r.json();
+    if (!sesiAI) { return; }
+    if (!d.jawaban) {
+      setStatus('AI gagal: ' + (d.error ? d.error : 'tidak ada jawaban'));
       kirim('AI gagal');
-    }
-  }
-
-  function adaKataPanggil(teks) {
-    return POLA_PANGGIL.test(bersihAI(teks));
-  }
-
-  function prosesAI(teks) {
-    var t = bersihAI(teks);
-    var dipanggil = POLA_PANGGIL.test(t);
-    if (dipanggil) { t = t.replace(POLA_PANGGIL, '').trim(); }
-    if (!sesiAI) {
-      if (!dipanggil) { return; }
-      sesiAI = true;
-      setStatus('AI kacamata aktif');
-    }
-    if (t.indexOf(KATA_AKHIR) >= 0) { akhiriSesi(); return; }
-    if (!t) {
-      ketikTeks(teksEl, 'Ya, silakan bertanya.');
-      tampilkanJawaban('Ya silakan bertanya');
       return;
     }
-    asliEl.textContent = 'Anda: ' + t;
-    tanyaAI(t);
+    riwayatAI.push({ role: 'user', text: pertanyaan });
+    riwayatAI.push({ role: 'model', text: d.jawaban });
+    ketikTeks(teksEl, d.jawaban);
+    setStatus('AI kacamata aktif');
+    tampilkanJawaban(d.jawaban);
+  } catch (err) {
+    setStatus('AI gagal: ' + err.message);
+    kirim('AI gagal');
   }
+}
 
-  // ----- Obrolan AI di website -----
-  var obrolanEl = document.getElementById('obrolan');
-  var kosongEl = document.getElementById('kosong');
-  var inputTanya = document.getElementById('inputTanya');
-  var btnKirim = document.getElementById('btnKirim');
-  var btnMik = document.getElementById('btnMik');
-  var riwayatChat = [];
-  var sedangChat = false;
-  var recObrol = null;
-  var sedangMik = false;
-  var jedaUtama = false;
+function adaKataPanggil(teks) {
+  return POLA_PANGGIL.test(bersihAI(teks));
+}
 
-  function rapikan(s) {
-    return s.replace(/\*\*/g, '').replace(/^#+\s*/gm, '').replace(/^\s*\*\s+/gm, '- ').trim();
+function prosesAI(teks) {
+  var t = bersihAI(teks);
+  var dipanggil = POLA_PANGGIL.test(t);
+  if (dipanggil) { t = t.replace(POLA_PANGGIL, '').trim(); }
+  if (!sesiAI) {
+    if (!dipanggil) { return; }
+    sesiAI = true;
+    setStatus('AI kacamata aktif');
   }
-
-  function tambahGelembung(teks, kelas) {
-    if (kosongEl) { kosongEl.style.display = 'none'; }
-    var el = document.createElement('div');
-    el.className = 'gelembung ' + kelas;
-    el.textContent = teks;
-    obrolanEl.appendChild(el);
-    obrolanEl.scrollTop = obrolanEl.scrollHeight;
-    return el;
+  if (t.indexOf(KATA_AKHIR) >= 0) { akhiriSesi(); return; }
+  if (!t) {
+    ketikTeks(teksEl, 'Ya, silakan bertanya.');
+    tampilkanJawaban('Ya silakan bertanya');
+    return;
   }
- async function kirimChat() {
-    var t = inputTanya.value.trim();
-    if (!t) { return; }
-    if (sedangChat) { return; }
-    if (URL_AI.indexOf('https://') !== 0) {
-      tambahGelembung('Alamat server AI belum diisi di kode (URL_AI).', 'ai');
-      return;
+  asliEl.textContent = 'Anda: ' + t;
+  tanyaAI(t);
+}
+
+// ----- Obrolan AI di website -----
+var obrolanEl = document.getElementById('obrolan');
+var kosongEl = document.getElementById('kosong');
+var inputTanya = document.getElementById('inputTanya');
+var btnKirim = document.getElementById('btnKirim');
+var btnMik = document.getElementById('btnMik');
+var riwayatChat = [];
+var sedangChat = false;
+var recObrol = null;
+var sedangMik = false;
+var jedaUtama = false;
+
+function rapikan(s) {
+  return s.replace(/\*\*/g, '').replace(/^#+\s*/gm, '').replace(/^\s*\*\s+/gm, '- ').trim();
+}
+
+function tambahGelembung(teks, kelas) {
+  if (kosongEl) { kosongEl.style.display = 'none'; }
+  var el = document.createElement('div');
+  el.className = 'gelembung ' + kelas;
+  el.textContent = teks;
+  obrolanEl.appendChild(el);
+  obrolanEl.scrollTop = obrolanEl.scrollHeight;
+  return el;
+}
+
+async function kirimChat() {
+  var t = inputTanya.value.trim();
+  if (!t || sedangChat) { return; }
+  sedangChat = true;
+  inputTanya.value = '';
+  tambahGelembung(t, 'saya');
+  var ketik = tambahGelembung('', 'ai ketik');
+  ketik.innerHTML = '<i></i><i></i><i></i>';
+  try {
+    var r = await fetch(URL_WORKER, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pertanyaan: t, riwayat: riwayatChat.slice(-10), mode: 'chat' })
+    });
+    var d = await r.json();
+    ketik.className = 'gelembung ai';
+    if (d.jawaban) {
+      var teksJawab = rapikan(d.jawaban);
+      ketikTeks(ketik, teksJawab, function () { obrolanEl.scrollTop = obrolanEl.scrollHeight; });
+      riwayatChat.push({ role: 'user', text: t });
+      riwayatChat.push({ role: 'model', text: teksJawab });
+    } else {
+      ketik.textContent = 'AI gagal menjawab: ' + (d.error ? d.error : 'tidak ada jawaban');
     }
-    sedangChat = true;
-    inputTanya.value = '';
-    tambahGelembung(t, 'saya');
-    var ketik = tambahGelembung('', 'ai ketik');
-    ketik.innerHTML = '<i></i><i></i><i></i>';
-    try {
-      var r = await fetch(URL_AI, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pertanyaan: t, riwayat: riwayatChat.slice(-10), mode: 'chat' })
-      });
-      var d = await r.json();
-      ketik.className = 'gelembung ai';
-      if (d.jawaban) {
-        var teksJawab = rapikan(d.jawaban);
-        ketikTeks(ketik, teksJawab, function () { obrolanEl.scrollTop = obrolanEl.scrollHeight; });
-        riwayatChat.push({ role: 'user', text: t });
-        riwayatChat.push({ role: 'model', text: teksJawab });
-      } else {
-        ketik.textContent = 'AI gagal menjawab: ' + (d.error ? d.error : 'tidak ada jawaban');
-      }
-    } catch (err) {
-      ketik.className = 'gelembung ai';
-      ketik.textContent = 'Tidak bisa menghubungi AI: ' + err.message;
-    }
-    obrolanEl.scrollTop = obrolanEl.scrollHeight;
-    sedangChat = false;
+  } catch (err) {
+    ketik.className = 'gelembung ai';
+    ketik.textContent = 'Tidak bisa menghubungi AI: ' + err.message;
   }
+  obrolanEl.scrollTop = obrolanEl.scrollHeight;
+  sedangChat = false;
+}
 
-  btnKirim.onclick = kirimChat;
-  inputTanya.onkeydown = function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); kirimChat(); }
+btnKirim.onclick = kirimChat;
+inputTanya.onkeydown = function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); kirimChat(); }
+};
+
+if (SR) {
+  recObrol = new SR();
+  recObrol.continuous = false;
+  recObrol.interimResults = true;
+  recObrol.onresult = function (e) {
+    var t = '';
+    for (var i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; }
+    inputTanya.value = t;
   };
-
-  if (SR) {
-    recObrol = new SR();
-    recObrol.continuous = false;
-    recObrol.interimResults = true;
-    recObrol.onresult = function (e) {
-      var t = '';
-      for (var i = 0; i < e.results.length; i++) { t += e.results[i][0].transcript; }
-      inputTanya.value = t;
-    };
-    recObrol.onend = function () {
-      sedangMik = false;
-      btnMik.classList.remove('rekam');
-      if (jedaUtama) {
-        jedaUtama = false;
-        if (mendengar) { try { rec.start(); } catch (err) {} }
-      }
-      if (inputTanya.value.trim()) { kirimChat(); }
-    };
-  } else {
-    btnMik.disabled = true;
-  }
-
-  btnMik.onclick = async function () {
-    if (!recObrol) { return; }
-    if (sedangMik) { recObrol.stop(); return; }
-    recObrol.lang = selSuara.value;
-    if (mendengar) {
-      jedaUtama = true;
-      try { rec.stop(); } catch (err) {}
-      await tidur(400);
-    }
-    try {
-      recObrol.start();
-      sedangMik = true;
-      btnMik.classList.add('rekam');
-    } catch (err) {
-      sedangMik = false;
+  recObrol.onend = function () {
+    sedangMik = false;
+    btnMik.classList.remove('rekam');
+    if (jedaUtama) {
       jedaUtama = false;
+      if (mendengar) { try { rec.start(); } catch (err) {} }
     }
+    if (inputTanya.value.trim()) { kirimChat(); }
   };
+} else {
+  btnMik.disabled = true;
+}
 
-  // ----- Efek halaman: layar pembuka dan scroll -----
-  var splash = document.getElementById('splash');
-  var splashTutup = false;
-  var waktuMulai = Date.now();
-  function tutupSplash() {
-    if (splashTutup) return;
-    splashTutup = true;
-    var sisa = 2400 - (Date.now() - waktuMulai);
-    if (sisa < 0) { sisa = 0; }
+btnMik.onclick = async function () {
+  if (!recObrol) { return; }
+  if (sedangMik) { recObrol.stop(); return; }
+  recObrol.lang = selSuara.value;
+  if (mendengar) {
+    jedaUtama = true;
+    try { rec.stop(); } catch (err) {}
+    await tidur(400);
+  }
+  try {
+    recObrol.start();
+    sedangMik = true;
+    btnMik.classList.add('rekam');
+  } catch (err) {
+    sedangMik = false;
+    jedaUtama = false;
+  }
+};
+
+// ----- Efek halaman: layar pembuka dan scroll -----
+var splash = document.getElementById('splash');
+var splashTutup = false;
+var waktuMulai = Date.now();
+function tutupSplash() {
+  if (splashTutup) return;
+  splashTutup = true;
+  var sisa = 2400 - (Date.now() - waktuMulai);
+  if (sisa < 0) { sisa = 0; }
+  setTimeout(function () {
+    splash.classList.add('selesai');
     setTimeout(function () {
-      splash.classList.add('selesai');
-      setTimeout(function () {
-        if (splash.parentNode) { splash.parentNode.removeChild(splash); }
-      }, 900);
-    }, sisa);
-  }
-  if (document.readyState === 'complete') { tutupSplash(); }
-  else { window.addEventListener('load', tutupSplash); }
-  setTimeout(tutupSplash, 5000);
+      if (splash.parentNode) { splash.parentNode.removeChild(splash); }
+    }, 900);
+  }, sisa);
+}
+if (document.readyState === 'complete') { tutupSplash(); }
+else { window.addEventListener('load', tutupSplash); }
+setTimeout(tutupSplash, 5000);
 
-  var elemen = document.querySelectorAll('.muncul');
-  if ('IntersectionObserver' in window) {
-    var pengamat = new IntersectionObserver(function (daftar) {
-      for (var i = 0; i < daftar.length; i++) {
-        if (daftar[i].isIntersecting) {
-          daftar[i].target.classList.add('tampil');
-          pengamat.unobserve(daftar[i].target);
-        }
+var elemen = document.querySelectorAll('.muncul');
+if ('IntersectionObserver' in window) {
+  var pengamat = new IntersectionObserver(function (daftar) {
+    for (var i = 0; i < daftar.length; i++) {
+      if (daftar[i].isIntersecting) {
+        daftar[i].target.classList.add('tampil'); if (peta && daftar[i].target.contains(petaEl)) { setTimeout(function () { peta.invalidateSize(); }, 400); }
+        pengamat.unobserve(daftar[i].target);
       }
-    }, { threshold: 0.15 });
-    for (var k = 0; k < elemen.length; k++) { pengamat.observe(elemen[k]); }
-  } else {
-    for (var k2 = 0; k2 < elemen.length; k2++) { elemen[k2].classList.add('tampil'); }
-  }
- var progres = document.getElementById('progres');
-  var heroIsi = document.getElementById('heroIsi');
-  var menunggu = false;
-  function perbarui() {
-    menunggu = false;
-    var y = window.pageYOffset;
-    var tinggi = document.documentElement.scrollHeight - window.innerHeight;
-    var persen = 0;
-    if (tinggi > 0) { persen = (y / tinggi) * 100; }
-    progres.style.width = persen + '%';
-    var geser = Math.min(y * 0.25, 120);
-    var redup = 1 - y / (window.innerHeight * 0.8);
-    if (redup < 0) { redup = 0; }
-    heroIsi.style.transform = 'translateY(' + geser + 'px)';
-    heroIsi.style.opacity = redup;
-  }
-  window.addEventListener('scroll', function () {
-    if (!menunggu) { menunggu = true; requestAnimationFrame(perbarui); }
-  }, { passive: true });
-  perbarui();
+    }
+  }, { threshold: 0.15 });
+  for (var k = 0; k < elemen.length; k++) { pengamat.observe(elemen[k]); }
+} else {
+  for (var k2 = 0; k2 < elemen.length; k2++) { elemen[k2].classList.add('tampil'); }
+}
 
-  document.getElementById('btnMulai').onclick = function () {
-    document.getElementById('panel').scrollIntoView({ behavior: 'smooth' });
-  };
+var progres = document.getElementById('progres');
+var heroIsi = document.getElementById('heroIsi');
+var menunggu = false;
+function perbarui() {
+  menunggu = false;
+  var y = window.pageYOffset;
+  var tinggi = document.documentElement.scrollHeight - window.innerHeight;
+  var persen = 0;
+  if (tinggi > 0) { persen = (y / tinggi) * 100; }
+  progres.style.width = persen + '%';
+  var geser = Math.min(y * 0.25, 120);
+  var redup = 1 - y / (window.innerHeight * 0.8);
+  if (redup < 0) { redup = 0; }
+  heroIsi.style.transform = 'translateY(' + geser + 'px)';
+  heroIsi.style.opacity = redup;
+}
+window.addEventListener('scroll', function () {
+  if (!menunggu) { menunggu = true; requestAnimationFrame(perbarui); }
+}, { passive: true });
+perbarui();
+
+document.getElementById('btnMulai').onclick = function () {
+  document.getElementById('panel').scrollIntoView({ behavior: 'smooth' });
+};
 </script>
 </body>
 </html>
